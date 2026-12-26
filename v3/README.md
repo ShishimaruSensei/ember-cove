@@ -128,3 +128,9 @@ A mysterious island exploration adventure. The island is the main character: a c
 - These are approximate circular movement proxies, not geometry-derived collision. Exact clearances and interior traversal still require in-browser testing.
 
 - Added a lightweight avoidance response: nearby schools drift away from the player's horizontal position and increase their swim/tail activity, then resume their normal looping paths as the player moves away.
+
+
+### Exploration discovery feedback
+- Added a compact, screen-reader-announced discovery toast for five core landmarks: campfire, lighthouse, aircraft wreck, ancient sanctuary and forest cave.
+- Each landmark is registered once per page session when the player/camera enters its proximity radius; the toast fades after a short display window.
+- This is deliberately lightweight discovery feedback, not a quest journal or persistent save system. It does not yet record discoveries across reloads or unlock gameplay rewards.
