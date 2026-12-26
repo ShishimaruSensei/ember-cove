@@ -5,20 +5,22 @@ V4 is a separate experimental branch and entry point. V1, V2 and V3 remain untou
 ## First V4 direction
 - Move the lighthouse onto a small rocky headland/islet off the island's eastern side.
 - Separate the headland from the main island with a tidal channel and connect it with a broad stone bridge.
-- Make the lighthouse approach a landmark in its own right, with a camera view that frames the crossing.
+- Make the lighthouse approach a landmark in its own right, with a camera view aimed along the crossing.
 - Preserve the existing lighthouse interior and underground bunker prototype while the larger V4 architectural rebuild is planned.
 
 ## Current implementation
 - Lighthouse world position moved east to create room for a separate headland.
 - Heightfield gains a narrow channel near the lighthouse.
 - New stone causeway with parapets, support piers, lanterns and a landing terrace.
-- Lighthouse camera preset retargeted to the new location.
+- Lighthouse camera preset retargeted to look along the bridge toward the headland.
+- Prototype page branding updated from V3 to V4.
 - The prototype is still a single large procedural scene; V4's larger world will need chunking/LOD and a performance budget.
 
 ## Validation
-- JavaScript syntax check passed on the V4 source.
-- Headless visual smoke test was attempted but did not return a completed result in this work session.
-- Bridge terrain connection, walkability, camera composition and visual appearance still require in-browser inspection.
+- Inline JavaScript syntax check passed after the camera and branding update.
+- A headless browser loaded the prototype and exposed the expected view controls without reported page or console errors in the initial pass.
+- The follow-up screenshot process did not complete reliably, so the revised camera composition and actual bridge-to-shore connection remain visually unverified.
+- Walkability and collision across the causeway still require hands-on in-browser inspection.
 
 ## Not yet implemented
 - Full island enlargement and additional connected islands.
