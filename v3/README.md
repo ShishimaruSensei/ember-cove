@@ -106,3 +106,9 @@ A mysterious island exploration adventure. The island is the main character: a c
 - Retains the existing conservative ground-height step check and the landmark approach radii.
 - Validation: downloaded the current V3 HTML from the branch to the connected Windows development machine and ran Node's syntax checker against the embedded application script successfully.
 - Still not a full collision system: no capsule-vs-mesh collision, no tree/rock/prop colliders, and no runtime traversal verification of the cave or interiors yet.
+
+
+### Seabird motion polish
+- Added subtle body banking and pitch during the coastal flight loop, with slight individual variation in wingbeat timing.
+- Kept the flock lightweight and procedural: five birds, shared simple geometry/material definitions, no imported assets.
+- Visual balance, silhouette readability and frame-time cost still require in-browser inspection.
