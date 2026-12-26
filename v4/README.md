@@ -22,7 +22,7 @@ V4 is a separate experimental branch and entry point. V1, V2 and V3 remain untou
 - Inline JavaScript syntax check passed after the soundtrack trigger and atmosphere update.
 - Headless Chrome loaded the V4 page and rendered the lighthouse exterior screenshot without a reported page exception.
 - The new Bridge Crossing camera still needs a focused visual inspection; the first screenshot used the Lighthouse preset and did not show the whole crossing.
-- End-to-end music playback and bridge traversal still need in-browser testing with the user's chosen audio file.
+- The supplied MP3 was selected through the local file picker, and the **Walk Bridge** interaction successfully started audio playback in a headless trigger test. Full fade behaviour during a continuous crossing still needs a normal interactive-browser check.
 - The bridge surface-height and movement logic are implemented, but the full crossing and both shore transitions still need hands-on in-browser verification.
 
 ## Not yet implemented
