@@ -4827,7 +4827,9 @@ function buildLighthouseBridge(){
         const baseY=-.4+(d.large?wave*4.8:wave*2.8);
         d.mesh.position.set(x,baseY+ripple*(d.large?2.6:1.2),-5+d.side*(2.55+(1-ripple)*.9));
         const visible=.18+wave*(d.large?1.5:.8);
-        d.mesh.scale.setScalar((d.large?1.2:.55)+visible*(d.large?2.0:1.2));
+        const size=(d.large?1.0:.48)+visible*(d.large?1.35:.85);
+        d.mesh.scale.set(size*.58,size*1.8,size*.58);
+        d.mesh.rotation.set(d.side*.18,0,d.side*.32+Math.sin(time+d.seed)*.12);
         d.mesh.visible=visible>.2;
       }
     }
