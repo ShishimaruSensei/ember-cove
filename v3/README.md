@@ -149,3 +149,5 @@ A mysterious island exploration adventure. The island is the main character: a c
 - Moved slope evaluation into the vertex shader, deriving a world-up slope value from the terrain mesh normal and passing it to the fragment shader. The exposed-rock blend now consumes this explicit varying.
 - Re-ran the same headless Chromium smoke test against the corrected source: the scene created its WebGL canvas, the loading overlay cleared, the UI rendered, and the browser reported no page errors, shader errors or failed network requests.
 - A screenshot confirmed the island overview renders. This is not yet a full visual or gameplay QA pass: landmark camera presets, Walk traversal, fish visibility, cave/lighthouse interiors, frame pacing on the user's GPU and mobile behaviour remain to be tested in a normal interactive browser.
+
+- Discovery checks now run only in active Free Explore or Walk modes, preventing cinematic camera presets and the island overview from falsely registering landmarks as player discoveries.
