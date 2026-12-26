@@ -4616,7 +4616,7 @@ void main() {
   let isle2=-1.8+coast2*(6.5+1.8*xe(i*.16-3,t*.16+7));
   return Math.max(base,isle1,isle2);
 }
-var dd={hero:{p:[95,38,265],t:[0,26,0]},camp:{p:[12.6,3.5,134.2],t:[7.4,2.45,127.3]},light:{p:[189,13,42],t:[151,19,-5]},lighthouseInterior:{p:[Te.x+0.8,Xt(Te.x,Te.z)+1.8,Te.z+0.5],t:[Te.x,Xt(Te.x,Te.z)+1.8,Te.z]},bunker:{p:[Te.x-1.8,Xt(Te.x,Te.z)-5.1,Te.z+2.8],t:[Te.x,Xt(Te.x,Te.z)-5.3,Te.z]},volcano:{p:[120,105,55],t:[-15,58,-75]},forest:{p:[12,9,60],t:[10,7.5,38]},shore:{p:[-70,9,178],t:[-20,0,135]},aircraft:{p:[-25,11,151],t:[-42,1,132]},ruins:{p:[58,17,91],t:[36,8,68]},cave:{p:[78,8,59],t:[78,3,81]},snake:{p:[-1,4.2,128],t:[-2.5,1.7,124]},face:{p:[8.6,2.9,129.4],t:[5.6,2.6,128]},aerial:{p:[0,330,250],t:[0,0,0]}};var wn={value:0},Gs=new D(-.85,.23,.42).normalize(),Oc=new wt().setRGB(.3,.22,.3);function ji(i,t,e,n=!0){let s=document.createElement("canvas");s.width=i,s.height=t,e(s.getContext("2d"),i,t);let r=new pr(s);return n&&(r.colorSpace=je),r.anisotropy=8,r}function Qi(i,t,e){let n=(o,l,c)=>Ci((o%c+c)%c+c,(l%c+c)%c),s=(o,l,c)=>{let h=Math.floor(o),f=Math.floor(l),u=o-h,p=l-f,x=u*u*(3-2*u),M=p*p*(3-2*p);return(n(h,f,c)*(1-x)+n(h+1,f,c)*x)*(1-M)+(n(h,f+1,c)*(1-x)+n(h+1,f+1,c)*x)*M},r=(o,l)=>{let c=0,h=.6;for(let f=t;f<=t*8;f*=2)c+=h*s(o/i*f,l/i*f,f),h*=.5;return c},a=ji(i,i,o=>{let l=o.createImageData(i,i);for(let c=0;c<i;c++)for(let h=0;h<i;h++){let f=new D((r(h-1,c)-r(h+1,c))*e,(r(h,c-1)-r(h,c+1))*e,1).normalize(),u=(c*i+h)*4;l.data[u]=f.x*127+128,l.data[u+1]=f.y*127+128,l.data[u+2]=f.z*127+128,l.data[u+3]=255}o.putImageData(l,0,0)},!1);return a.wrapS=a.wrapT=ei,a}function Bc(){let i=new ue({side:Ge,depthWrite:!1,fog:!1,uniforms:{sun:{value:Gs},time:wn},vertexShader:"varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;}",fragmentShader:`uniform vec3 sun;uniform float time;varying vec3 d;
+var dd={hero:{p:[95,38,265],t:[0,26,0]},camp:{p:[12.6,3.5,134.2],t:[7.4,2.45,127.3]},light:{p:[189,13,42],t:[151,19,-5]},lighthouseInterior:{p:[Te.x+1.05,Xt(Te.x,Te.z)+2.8,Te.z+1.15],t:[Te.x,Xt(Te.x,Te.z)+5.6,Te.z]},bunker:{p:[Te.x-3.2,Xt(Te.x,Te.z)-3.6,Te.z+3.5],t:[Te.x,Xt(Te.x,Te.z)-5.1,Te.z]},volcano:{p:[120,105,55],t:[-15,58,-75]},forest:{p:[12,9,60],t:[10,7.5,38]},shore:{p:[-70,9,178],t:[-20,0,135]},aircraft:{p:[-27,9,158],t:[-42,1.2,132]},ruins:{p:[54,13,88],t:[36,5,68]},cave:{p:[78,6.2,54],t:[78,2.1,78]},snake:{p:[-1,4.2,128],t:[-2.5,1.7,124]},face:{p:[8.6,2.9,129.4],t:[5.6,2.6,128]},aerial:{p:[0,330,250],t:[0,0,0]}};var wn={value:0},Gs=new D(-.85,.23,.42).normalize(),Oc=new wt().setRGB(.3,.22,.3);function ji(i,t,e,n=!0){let s=document.createElement("canvas");s.width=i,s.height=t,e(s.getContext("2d"),i,t);let r=new pr(s);return n&&(r.colorSpace=je),r.anisotropy=8,r}function Qi(i,t,e){let n=(o,l,c)=>Ci((o%c+c)%c+c,(l%c+c)%c),s=(o,l,c)=>{let h=Math.floor(o),f=Math.floor(l),u=o-h,p=l-f,x=u*u*(3-2*u),M=p*p*(3-2*p);return(n(h,f,c)*(1-x)+n(h+1,f,c)*x)*(1-M)+(n(h,f+1,c)*(1-x)+n(h+1,f+1,c)*x)*M},r=(o,l)=>{let c=0,h=.6;for(let f=t;f<=t*8;f*=2)c+=h*s(o/i*f,l/i*f,f),h*=.5;return c},a=ji(i,i,o=>{let l=o.createImageData(i,i);for(let c=0;c<i;c++)for(let h=0;h<i;h++){let f=new D((r(h-1,c)-r(h+1,c))*e,(r(h,c-1)-r(h,c+1))*e,1).normalize(),u=(c*i+h)*4;l.data[u]=f.x*127+128,l.data[u+1]=f.y*127+128,l.data[u+2]=f.z*127+128,l.data[u+3]=255}o.putImageData(l,0,0)},!1);return a.wrapS=a.wrapT=ei,a}function Bc(){let i=new ue({side:Ge,depthWrite:!1,fog:!1,uniforms:{sun:{value:Gs},time:wn},vertexShader:"varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;}",fragmentShader:`uniform vec3 sun;uniform float time;varying vec3 d;
   float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
   float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+7.;a*=.5;}return s;}
@@ -4854,6 +4854,7 @@ function buildAirplaneWreck(){
   cyl(.24,.24,.24,rust,7.1,.12,8.4,0).rotation.x=Math.PI/2;
   g.position.set(-42,Xt(-42,132)-.15,132);
   g.rotation.y=-.18;
+  g.scale.setScalar(1.18);
   g.userData={landmark:"airplane-wreck",description:"A coastal aircraft wreck dragged from the shallows onto the beach"};
   return g;
 }
@@ -4909,16 +4910,16 @@ function buildForestCave(){
     m.scale.set(sx,sy,sz);m.rotation.set(rot*.31,rot,rot*.23);return m;
   };
   // The passage is cut into a mass of fractured rock rather than a box-shaped room.
-  box(7.4,.32,15,floor,0,.02,6.6);
+  box(8.8,.32,18,floor,0,.02,7.6);
   for(let i=0;i<10;i++){
-    const x=-3.65+i*.81;
-    const y=4.0+Math.sin(i*.81)*.38+Math.cos(i*1.7)*.16;
-    boulder(x,y,6.2,.72,.82,7.8,rock,i*.7);
+    const x=-4.25+i*.94;
+    const y=4.45+Math.sin(i*.81)*.42+Math.cos(i*1.7)*.18;
+    boulder(x,y,7.0,.88,.95,9.0,rock,i*.7);
   }
   for(let side of [-1,1]){
     for(let i=0;i<8;i++){
-      const z=-.2+i*1.72,x=side*(3.25+Math.sin(i*1.4)*.22),y=1.25+Math.sin(i*.9)*.22;
-      boulder(x,y,z,.72+Math.sin(i*2)*.12,1.65+Math.cos(i)*.2,1.35, i%3===0?edge:rock,i*.8+side);
+      const z=-.4+i*2.05,x=side*(4.05+Math.sin(i*1.4)*.25),y=1.45+Math.sin(i*.9)*.25;
+      boulder(x,y,z,.88+Math.sin(i*2)*.14,1.85+Math.cos(i)*.22,1.55, i%3===0?edge:rock,i*.8+side);
     }
   }
   // Uneven voussoirs frame a broken, asymmetric entrance.
@@ -4935,7 +4936,7 @@ function buildForestCave(){
     boulder(2.8,3.55,z,.8,.7,.65,rock,i+2);
   }
   // Talus and fractured slabs break the perfectly clean threshold.
-  const rubble=[[-4.1,.2,1.2,1.25,.38,.9],[-3.2,.16,3.2,.8,.32,.7],[4.0,.14,2.4,1.1,.28,.8],[3.5,.18,5.4,.9,.38,.9],[-2.7,.1,8.5,.7,.22,.6],[2.5,.12,11.2,.8,.25,.6]];
+  const rubble=[[-4.65,.12,1.2,.72,.22,.58],[-3.7,.12,3.2,.62,.22,.55],[4.7,.1,2.4,.72,.2,.58],[4.1,.14,5.4,.68,.25,.62],[-2.7,.1,8.5,.7,.22,.6],[2.5,.12,11.2,.8,.25,.6]];
   for(const [x,y,z,w,h,d] of rubble){const m=boulder(x,y,z,w,h,d,edge,x*.2);m.rotation.z=x*.08;}
   // Stalagmites and mineral growths are clustered along cracks, not evenly spaced.
   for(const [x,z,h] of [[-1.8,5.2,1.1],[1.6,7.4,.85],[-.7,9.1,1.4],[2.2,10.1,.7],[-2.4,12,.55]]){
