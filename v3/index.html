@@ -4706,7 +4706,9 @@ function buildLighthouseInterior(){
   const g=new Se(),stone=Bn(0x655d50,{roughness:.96}),floor=Bn(0x393a35,{roughness:1}),wood=Bn(0x493326,{roughness:.9}),metal=Bn(0x343b3d,{metalness:.72,roughness:.48}),warm=Bn(0xffb56b,{emissive:0xff8b35,emissiveIntensity:1.15}),glass=new ri({color:0xffc77b,transparent:true,opacity:.16,roughness:.12,side:Oe});
   const box=(w,h,d,m,x,y,z)=>Ke(new Ye(w,h,d),m,g,x,y,z);
   // Walkable internal landings; the central void keeps the tower readable.
-  for(const y of [0.35,8.3,16.2,24.0]) Ke(new tn(1.78,1.78,.18,32),floor,g,0,y,0);
+  for(const y of [8.3,16.2,24.0]) Ke(new tn(1.78,1.78,.18,32),floor,g,0,y,0);
+  // Four floor sections leave a real stairwell hatch at the lighthouse base.
+  box(3.56,.18,1.12,floor,0,.35,1.22);box(3.56,.18,1.12,floor,0,.35,-1.22);box(1.12,.18,1.12,floor,1.22,.35,0);box(1.12,.18,1.12,floor,-1.22,.35,0);
   // Timber stair treads spiral around the inner wall, with a handrail.
   for(let n=0;n<92;n++){
     const a=n/92*Math.PI*5.4, y=.55+n*.255, r=1.38;
@@ -4721,10 +4723,13 @@ function buildLighthouseInterior(){
   Ke(new tn(.32,.32,1.25,12),metal,g,0,26.72,0);
   Ke(new tn(.48,.48,.16,20),warm,g,0,27.38,0);
   for(let a=0;a<8;a++){const q=a*Math.PI/4;box(.07,1.05,.07,metal,Math.cos(q)*1.56,26.65,Math.sin(q)*1.56)}
+  // A second, descending spiral connects the base hatch to the subterranean bunker.
+  for(let n=0;n<25;n++){const a=n/25*Math.PI*3.2,y=.08-n*.215,r=.62;const step=box(.72,.12,.32,wood,Math.cos(a)*r,y,Math.sin(a)*r);step.rotation.y=-a;}
   // Subterranean bunker chamber below the tower, reached by the spiral stair.
   const by=-5.4;
   box(9,.28,8,floor,0,by-1.25,0);
-  box(9,.28,8,stone,0,by+2.0,0);
+  // Split ceiling leaves the stairwell opening clear.
+  box(9,.28,3.25,stone,0,by+2.0,-2.375);box(9,.28,3.25,stone,0,by+2.0,2.375);box(3.75,.28,1.5,stone,-2.625,by+2.0,0);box(3.75,.28,1.5,stone,2.625,by+2.0,0);
   box(.28,3.25,8,stone,-4.5,by+.35,0);box(.28,3.25,8,stone,4.5,by+.35,0);
   box(9,3.25,.28,stone,0,by+.35,-4);box(9,3.25,.28,stone,0,by+.35,4);
   // Reinforced bulkhead and a lit access corridor.
