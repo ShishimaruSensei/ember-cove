@@ -24,10 +24,10 @@ A mysterious island exploration adventure. The island is the main character: a c
 - Blender-style Explore mode starts near the camp area rather than leaving the player at the distant island overview.
 - Middle mouse drag orbits; Shift + middle mouse drag pans.
 - Trackpad two-finger scroll rotates the view; Ctrl + scroll zooms; Shift + scroll pans where the browser reports the modifier.
-- WASD moves relative to the camera; Q/E moves vertically; R returns to the Explore start point.
+- WASD moves relative to the camera; diagonal movement is normalized; Shift increases movement speed; Q/E moves vertically; R resets the current movement mode; Escape returns to the island overview.
 - Standard camera presets restore conventional mouse-button mappings.
 - Walk mode starts facing into the camp area, supports WASD and sprint, and resists abrupt terrain-height changes.
-- Walk mode supports mouse-drag look and two-finger trackpad scrolling for camera look.
+- Walk mode supports mouse-drag look and two-finger trackpad scrolling for camera look, with terrain-step checks and sprinting.
 - Keyboard movement state is cleared when the browser window loses focus.
 - A compact on-screen control guide is displayed.
 
