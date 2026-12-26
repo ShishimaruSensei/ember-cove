@@ -112,3 +112,11 @@ A mysterious island exploration adventure. The island is the main character: a c
 - Added subtle body banking and pitch during the coastal flight loop, with slight individual variation in wingbeat timing.
 - Kept the flock lightweight and procedural: five birds, shared simple geometry/material definitions, no imported assets.
 - Visual balance, silhouette readability and frame-time cost still require in-browser inspection.
+
+
+### Underwater wildlife pass
+- Added three small procedural reef-fish schools (18 fish total) to the existing underwater wildlife layer.
+- Each fish has a distinct body/tail silhouette, simple fins and eyes; the school members swim in compact looping paths with tail oscillation and subtle body motion.
+- Fish spawn only at sampled offshore locations where the terrain height field is below the waterline, keeping them out of the island interior.
+- These fish are currently environmental wildlife only. Fishing, harvesting, food inventory, player reactions and fish AI remain unimplemented; placement and underwater visibility still need browser QA.
+- No deployment was triggered.
