@@ -37,6 +37,16 @@ A mysterious island exploration adventure. The island is the main character: a c
 - Strengthened animated underwater caustic light on submerged terrain.
 - Refined shallow-to-deep water colour absorption, underwater scatter, shoreline foam and surface ripples.
 
+### Terrain material pass
+- Added broad, mid-scale and fine procedural soil variation to the terrain shader.
+- Added slope-driven weathered rock exposure so steep ground can read differently from flatter soil.
+- Needs visual tuning in the browser against the island's existing vertex colours and terrain lighting.
+
+### Forest cave prototype
+- Added a forest hillside cave mouth with irregular stone framing, a deep tunnel throat, overhead rock masses, mineral seams, rubble and stalagmites.
+- Added a dedicated Forest Cave camera view.
+- This is currently a static environment landmark; continuous walk-in traversal, collision, lighting and interior visibility require in-browser QA.
+
 ### Ancient sanctuary prototype
 - Added an overgrown stone sanctuary in the forest with broken columns, partial lintels, a central altar/marker, displaced masonry and a stone approach.
 - Added a dedicated Ancient Ruins camera view.
