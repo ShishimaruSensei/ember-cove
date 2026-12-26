@@ -9,21 +9,20 @@ V4 is a separate experimental branch and entry point. V1, V2 and V3 remain untou
 - Preserve the existing lighthouse interior and underground bunker prototype while the larger V4 architectural rebuild is planned.
 
 ## Current implementation
-- Lighthouse world position moved east to create room for a separate headland.
-- Heightfield gains a narrow channel near the lighthouse.
-- New stone causeway with parapets, support piers, lanterns and a landing terrace.
-- Lighthouse camera preset retargeted to look along the bridge toward the headland.
-- Prototype page branding updated from V3 to V4.
-- Added animated sea-spray particles along both bridge walls, with occasional higher wave bursts that crest toward the parapet.
-- Increased cloud cover in the procedural sky, softened direct sunlight and darkened overall exposure slightly for a cooler, overcast crossing mood.
-- Reduced walking speed while crossing the bridge to encourage a slower, more deliberate traversal.
-- The prototype is still a single large procedural scene; V4's larger world will need chunking/LOD and a performance budget.
+- Lighthouse is positioned on a separate rocky headland with a tidal channel and broad stone causeway.
+- Causeway includes parapets, support piers, warm lanterns, a landing terrace and animated sea-spray particles; occasional larger bursts rise toward the parapet.
+- Walking speed is reduced while the player is on the bridge.
+- A bridge-specific overcast mood fades in during the crossing: cooler fog, reduced direct sunlight, lower environment intensity and slightly reduced exposure. This is a localized lighting/fog treatment, not a fully modelled cloud system yet.
+- Added a dedicated **Bridge Crossing** camera preset to inspect the approach.
+- Added **Load bridge song**: choose an audio file from the player's device, and it fades in while walking across the bridge, then fades out on exit. The selected audio remains local to that browser session; no copyrighted recording is committed to the repository.
+- Existing lighthouse interior and underground bunker prototypes are preserved.
 
 ## Validation
-- Inline JavaScript syntax check passed after the atmosphere and spray update.
-- A headless browser loaded the prototype and exposed the expected view controls without reported page or console errors in the initial pass.
-- The follow-up screenshot process did not complete reliably, so the revised camera composition and actual bridge-to-shore connection remain visually unverified.
-- Walkability and collision across the causeway still require hands-on in-browser inspection.
+- Inline JavaScript syntax check passed after the soundtrack trigger and atmosphere update.
+- Headless Chrome loaded the V4 page and rendered the lighthouse exterior screenshot without a reported page exception.
+- The new Bridge Crossing camera still needs a focused visual inspection; the first screenshot used the Lighthouse preset and did not show the whole crossing.
+- End-to-end music playback and bridge traversal still need in-browser testing with the user's chosen audio file.
+- The bridge's physical collision and continuous walkable connection to both shores still require hands-on verification.
 
 ## Not yet implemented
 - Full island enlargement and additional connected islands.
