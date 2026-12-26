@@ -43,7 +43,7 @@ A mysterious island exploration adventure. The island is the main character: a c
 - This is a static landmark prototype; visual placement, collision and interior exploration still need in-browser QA.
 
 ### Lighthouse prototype
-- Added procedural interior floors, spiral stair geometry, lantern-room details and a bunker room beneath the tower.
+- Added procedural interior floors, spiral stair geometry, lantern-room details and a bunker room beneath the tower. Upper landings now leave stairwell openings, and the upper/lower stair runs are extended to meet the lantern deck and bunker floor.
 - Added dedicated Lighthouse Interior and Bunker camera views.
 - **Important limitation:** the interior geometry and inspection views exist, but continuous player traversal, access interaction, and collision through the stairs/door have not yet been verified or completed.
 
