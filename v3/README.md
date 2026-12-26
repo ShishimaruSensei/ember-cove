@@ -26,4 +26,15 @@ Turn the scenic island prototype into a layered, explorable environment with mea
 
 ## Current state
 
-The V3 branch and v3/index.html have been created from the V2 baseline. The page is version-labelled V3. The roadmap above is the approved direction; the features are not yet represented as completed systems.
+**Implemented in the first V3 world-foundation pass**
+- Added two small offshore landforms to the shared terrain height field. They rise from submerged shelves and are part of the terrain, not floating decorative meshes.
+- Added a darker damp-sand transition around the waterline.
+- Strengthened animated underwater caustic light on submerged terrain.
+- Refined shallow-to-deep water colour absorption and underwater scatter.
+- Refined moving shoreline foam and subtle surface ripples.
+
+**Still outstanding**
+- These are environment-rendering foundations, not the complete survival/exploration feature set.
+- Fish behaviour and fishing/food interaction are not implemented yet.
+- Lighthouse interior/bunker, caves, ancient ruins, rebuilt wildlife, and airplane wreck remain future milestones.
+- No V3 live preview has been deployed yet. JavaScript syntax has been checked; visual and gameplay validation in a running browser is still required.
