@@ -134,3 +134,9 @@ A mysterious island exploration adventure. The island is the main character: a c
 - Added a compact, screen-reader-announced discovery toast for five core landmarks: campfire, lighthouse, aircraft wreck, ancient sanctuary and forest cave.
 - Each landmark is registered once per page session when the player/camera enters its proximity radius; the toast fades after a short display window.
 - This is deliberately lightweight discovery feedback, not a quest journal or persistent save system. It does not yet record discoveries across reloads or unlock gameplay rewards.
+
+
+### Shoreline turtle behaviour
+- Reworked the existing turtle response so nearby turtles bias their movement away from the player's horizontal position instead of applying a fixed one-direction offset.
+- Limb motion accelerates slightly during the avoidance response; the existing wandering, shell geometry and shoreline placement remain intact.
+- This is a simple proximity response, not pathfinding or a full animal state machine. Behaviour around rocks, water edges and multiple players is not applicable/tested yet.
