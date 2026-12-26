@@ -126,3 +126,5 @@ A mysterious island exploration adventure. The island is the main character: a c
 - Reduced the oversized exclusion radii around the lighthouse, aircraft wreck and sanctuary so the player can get closer to each landmark before the conservative proxy resists entry.
 - Added two small flank proxies at the cave's outer fallen boulders while deliberately preserving a clear central approach into the cave mouth.
 - These are approximate circular movement proxies, not geometry-derived collision. Exact clearances and interior traversal still require in-browser testing.
+
+- Added a lightweight avoidance response: nearby schools drift away from the player's horizontal position and increase their swim/tail activity, then resume their normal looping paths as the player moves away.
