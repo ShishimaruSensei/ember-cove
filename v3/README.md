@@ -93,3 +93,9 @@ A mysterious island exploration adventure. The island is the main character: a c
 - Birds are procedural scene geometry and update with the existing animation loop; no external assets or additional textures are required.
 - This is an atmospheric wildlife pass, not yet a complete animal simulation: flock response, landing, nesting, sound and player interaction remain future work.
 - Runtime appearance, visibility from key camera views and frame-time impact still require browser QA.
+
+
+### Exploration collision pass
+- Added conservative horizontal approach bounds around the lighthouse, aircraft wreck and ancient sanctuary in Walk mode. The player can move away from these bounds; movement into their occupied footprint is resisted.
+- This is a first-pass landmark safeguard, not a full capsule/mesh collision system. Trees, rocks, cave walls, interior stairs and small props still need proper collision geometry and traversal tests.
+- The cave entrance is intentionally not enclosed by a circular blocker so the approach remains open; cave-wall collision is still outstanding.
