@@ -140,3 +140,5 @@ A mysterious island exploration adventure. The island is the main character: a c
 - Reworked the existing turtle response so nearby turtles bias their movement away from the player's horizontal position instead of applying a fixed one-direction offset.
 - Limb motion accelerates slightly during the avoidance response; the existing wandering, shell geometry and shoreline placement remain intact.
 - This is a simple proximity response, not pathfinding or a full animal state machine. Behaviour around rocks, water edges and multiple players is not applicable/tested yet.
+
+- Increased the cave's cool mineral practical lights slightly in both intensity and reach to improve readability deeper into the passage without removing the dark vanishing-point treatment. Final exposure and fog balance still need visual QA.
