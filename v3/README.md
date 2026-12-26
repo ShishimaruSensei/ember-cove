@@ -43,9 +43,9 @@ A mysterious island exploration adventure. The island is the main character: a c
 - Needs visual tuning in the browser against the island's existing vertex colours and terrain lighting.
 
 ### Forest cave prototype
-- Added a forest hillside cave mouth with irregular stone framing, a deep tunnel throat, overhead rock masses, mineral seams, rubble and stalagmites.
+- Reworked the cave into a fractured, faceted rock passage with an irregular boulder arch, receding roof ribs, talus, clustered stalagmites and subtle cool mineral lighting.
 - Added a dedicated Forest Cave camera view.
-- This is currently a static environment landmark; continuous walk-in traversal, collision, lighting and interior visibility require in-browser QA.
+- This is currently a static environment landmark; continuous walk-in traversal, collision and interior visibility require in-browser QA.
 
 ### Ancient sanctuary prototype
 - Added an overgrown stone sanctuary in the forest with broken columns, partial lintels, a central altar/marker, displaced masonry and a stone approach.
@@ -58,9 +58,15 @@ A mysterious island exploration adventure. The island is the main character: a c
 - This is a static landmark prototype; visual placement, collision and interior exploration still need in-browser QA.
 
 ### Lighthouse prototype
+- Broadened the tapered tower profile and added a substantial coastal stone plinth, trim course and radial buttresses to ground the silhouette.
 - Added procedural interior floors, spiral stair geometry, lantern-room details and a bunker room beneath the tower. Upper landings now leave stairwell openings, and the upper/lower stair runs are extended to meet the lantern deck and bunker floor.
 - Added dedicated Lighthouse Interior and Bunker camera views.
 - **Important limitation:** the interior geometry and inspection views exist, but continuous player traversal, access interaction, and collision through the stairs/door have not yet been verified or completed.
+
+### Wildlife refinement pass
+- Rebalanced foliage instance colours toward deeper, more varied greens to separate overlapping canopy masses.
+- Rebuilt the shoreline turtles with a distinct body, domed shell, shell scutes, head, eyes, tapered tail, rounded limbs and subtle locomotion.
+- The birds and snakes remain procedural prototypes and need a later anatomy/behaviour pass.
 
 ## Known limitations / next work
 
@@ -68,7 +74,8 @@ A mysterious island exploration adventure. The island is the main character: a c
 - Walk mode is a first-person camera controller, not a fully animated player character.
 - World collision is still rudimentary; there is no complete obstacle/prop collision system.
 - Fish behaviour and fishing/food interaction are not implemented.
-- Caves, ancient ruins, rebuilt wildlife, and the airplane wreck remain outstanding.
+- Cave, ruins and aircraft landmarks exist as static prototypes; collision, continuous traversal, discovery interactions and final placement QA remain outstanding.
+- Wildlife has only received an initial turtle/foliage refinement; birds, snakes and other animal behaviours still need substantial work.
 - The lighthouse is a geometry prototype, not yet a verified traversable interior.
 - The current scene needs browser-based visual and gameplay QA after each major pass.
 
