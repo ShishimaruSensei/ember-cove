@@ -27,6 +27,7 @@ A mysterious island exploration adventure. The island is the main character: a c
 - WASD moves relative to the camera; Q/E moves vertically; R returns to the Explore start point.
 - Standard camera presets restore conventional mouse-button mappings.
 - Walk mode starts facing into the camp area, supports WASD and sprint, and resists abrupt terrain-height changes.
+- Walk mode supports mouse-drag look and two-finger trackpad scrolling for camera look.
 - Keyboard movement state is cleared when the browser window loses focus.
 - A compact on-screen control guide is displayed.
 
