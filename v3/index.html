@@ -4627,9 +4627,10 @@ var dd={hero:{p:[95,38,265],t:[0,26,0]},camp:{p:[12.6,3.5,134.2],t:[7.4,2.45,127
     c=mix(c,mix(vec3(.11,.09,.17),vec3(1.,.38,.18),pow(s,2.)*.8+.08),cl*.8);
     vec2 sp=floor(v.xz/(y+.4)*420.);c+=vec3(.8)*step(.9975,h(sp))*smoothstep(.3,.7,y)*(1.-cl);
     gl_FragColor=vec4(c,1.);}`}),t=new ne(new nn(1500,32,16),i);return t.frustumCulled=!1,t}function fd(){let e=new en(520,520,416,416).rotateX(-Math.PI/2),n=e.attributes.position;for(let M=0;M<n.count;M++)n.setY(M,Xt(n.getX(M),n.getZ(M)));e.computeVertexNormals();let s=e.attributes.normal,r=new Float32Array(n.count*3),a=new Float32Array(n.count),o=new wt,l=new wt,c=(M,m)=>o.lerp(l.set(M),m);for(let M=0;M<n.count;M++){let m=n.getX(M),g=n.getY(M),S=n.getZ(M),b=1-s.getY(M),y=xe(m*.08,S*.08),E=xe(m*.6,S*.6),_=Math.hypot(m-an.x,S-an.z),d=Math.atan2(S-an.z,m-an.x);o.set(14206106),c(12758144,te(.35,.7,E)),c(7692351,te(.25,.75,Math.abs(Math.sin(g*14+y*9)))*te(.2,1,g)*te(2,1,g)*.2),c(3820066,te(2,3.4,g+y*1.6-.8)),c(2307354,te(3.5,7,g)*te(.3,.7,y)),c(5596716,te(17,6,Math.hypot(m-12,(S-49)*.65))*.8),c(4864551,te(.55,.75,E)*te(2.5,4,g)*.7),c(5722186,te(18,34,g+y*16-8));let v=Math.pow(Math.abs(Math.sin(d*9+xe(m*.04,S*.04)*6)),.4);c(11183516,te(.36,.52,xe(m*.045+9,S*.045))*te(28,50,g));let A=te(.52,.64,xe(d*5+3,_*.018))*te(115,70,_)*te(8,16,g);c(1381142,A*.95);let R=te(.45,.62,xe(m*.09+40,S*.09)+(1-v)*.3)*te(64,30,g)*te(12,20,g)*(1-A);c(3492127,R),c(4998465,te(.22,.42,b)*.6*(1-R)),c(8210994,te(20,9,_)*.6),o.multiplyScalar(.82+.36*E);let L=te(.75,.15,g+(y-.5)*.3);o.multiplyScalar(1-.45*L),r.set([o.r,o.g,o.b],M*3),a[M]=.95-.65*L*te(-.4,.1,g)}e.setAttribute("color",new le(r,3)),e.setAttribute("aRough",new le(a,1));let h=Qi(256,8,2.2);h.repeat.set(130,130);let terrainDetail=surfaceMaps.earth;terrainDetail.repeat.set(130,130);let f=new Fe({vertexColors:!0,map:terrainDetail,normalMap:h,normalScale:new it(.7,.7),envMapIntensity:.7});f.onBeforeCompile=M=>{M.uniforms.uTime=wn,M.vertexShader=M.vertexShader.replace("#include <common>",`#include <common>
-attribute float aRough;varying float vR;varying vec3 vW;`).replace("#include <begin_vertex>",`#include <begin_vertex>
-vR=aRough;vW=position;`),M.fragmentShader=M.fragmentShader.replace("#include <common>",`#include <common>
-      uniform float uTime;varying float vR;varying vec3 vW;
+attribute float aRough;varying float vR;varying vec3 vW;varying float vSlope;`).replace("#include <begin_vertex>",`#include <begin_vertex>
+vR=aRough;vW=position;`).replace("#include <defaultnormal_vertex>",`#include <defaultnormal_vertex>
+vSlope=abs(normalize(mat3(modelMatrix)*objectNormal).y);`),M.fragmentShader=M.fragmentShader.replace("#include <common>",`#include <common>
+      uniform float uTime;varying float vR;varying vec3 vW;varying float vSlope;
       float th(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       float tn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(th(i),th(i+vec2(1,0)),f.x),mix(th(i+vec2(0,1)),th(i+1.),f.x),f.y);}`).replace("#include <color_fragment>",`#include <color_fragment>
       float macroNoise=tn(vW.xz*.095);
@@ -4638,7 +4639,7 @@ vR=aRough;vW=position;`),M.fragmentShader=M.fragmentShader.replace("#include <co
       float grainNoise=tn(vW.xz*31.);
       float soilVariation=.68+.22*macroNoise+.18*midNoise+.13*fineNoise+.07*grainNoise;
       diffuseColor.rgb*=soilVariation;
-      float slopeMask=1.-smoothstep(.38,.78,abs(normal.y));
+      float slopeMask=1.-smoothstep(.38,.78,vSlope);
       float exposedRock=slopeMask*(.34+.3*tn(vW.xz*.34+vec2(29.)));
       vec3 weatheredRock=vec3(.29,.285,.265)*(.78+.28*tn(vW.xz*4.2));
       diffuseColor.rgb=mix(diffuseColor.rgb,weatheredRock,exposedRock);
