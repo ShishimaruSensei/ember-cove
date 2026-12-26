@@ -4631,7 +4631,16 @@ vR=aRough;vW=position;`),M.fragmentShader=M.fragmentShader.replace("#include <co
       uniform float uTime;varying float vR;varying vec3 vW;
       float th(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       float tn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(th(i),th(i+vec2(1,0)),f.x),mix(th(i+vec2(0,1)),th(i+1.),f.x),f.y);}`).replace("#include <color_fragment>",`#include <color_fragment>
-      diffuseColor.rgb*=.72+.34*tn(vW.xz*1.7)+.22*tn(vW.xz*9.);
+      float macroNoise=tn(vW.xz*.095);
+      float midNoise=tn(vW.xz*.72+vec2(13.));
+      float fineNoise=tn(vW.xz*7.5);
+      float grainNoise=tn(vW.xz*31.);
+      float soilVariation=.68+.22*macroNoise+.18*midNoise+.13*fineNoise+.07*grainNoise;
+      diffuseColor.rgb*=soilVariation;
+      float slopeMask=1.-smoothstep(.38,.78,abs(normal.y));
+      float exposedRock=slopeMask*(.34+.3*tn(vW.xz*.34+vec2(29.)));
+      vec3 weatheredRock=vec3(.29,.285,.265)*(.78+.28*tn(vW.xz*4.2));
+      diffuseColor.rgb=mix(diffuseColor.rgb,weatheredRock,exposedRock);
       float wetBand=1.-smoothstep(0.,2.2,abs(vW.y));
       diffuseColor.rgb*=1.-.19*wetBand;
       if(vW.y<0.){
