@@ -37,6 +37,11 @@ A mysterious island exploration adventure. The island is the main character: a c
 - Strengthened animated underwater caustic light on submerged terrain.
 - Refined shallow-to-deep water colour absorption, underwater scatter, shoreline foam and surface ripples.
 
+### Ancient sanctuary prototype
+- Added an overgrown stone sanctuary in the forest with broken columns, partial lintels, a central altar/marker, displaced masonry and a stone approach.
+- Added a dedicated Ancient Ruins camera view.
+- This is a static environmental landmark; access, collision and discovery interactions still need implementation and visual QA.
+
 ### Coastal aircraft wreck prototype
 - Added a procedural coastal aircraft wreck near the shore, with a damaged fuselage, broken wing, cockpit glazing, engine nacelles, landing gear, torn panels and a debris trail.
 - Added a dedicated Aircraft Wreck camera view.
