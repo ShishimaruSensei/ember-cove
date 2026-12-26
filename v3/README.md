@@ -142,3 +142,10 @@ A mysterious island exploration adventure. The island is the main character: a c
 - This is a simple proximity response, not pathfinding or a full animal state machine. Behaviour around rocks, water edges and multiple players is not applicable/tested yet.
 
 - Increased the cave's cool mineral practical lights slightly in both intensity and reach to improve readability deeper into the passage without removing the dark vanishing-point treatment. Final exposure and fog balance still need visual QA.
+
+
+### Terrain shader validation and correction
+- A headless Chromium smoke test exposed a fragment-shader compile error: the slope blend referenced `normal` before that fragment variable was declared.
+- Moved slope evaluation into the vertex shader, deriving a world-up slope value from the terrain mesh normal and passing it to the fragment shader. The exposed-rock blend now consumes this explicit varying.
+- Re-ran the same headless Chromium smoke test against the corrected source: the scene created its WebGL canvas, the loading overlay cleared, the UI rendered, and the browser reported no page errors, shader errors or failed network requests.
+- A screenshot confirmed the island overview renders. This is not yet a full visual or gameplay QA pass: landmark camera presets, Walk traversal, fish visibility, cave/lighthouse interiors, frame pacing on the user's GPU and mobile behaviour remain to be tested in a normal interactive browser.
