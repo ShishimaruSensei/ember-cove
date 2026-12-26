@@ -5083,8 +5083,7 @@ bridgeSongInput.onchange=()=>{
   bridgeSongUrl=URL.createObjectURL(file);bridgeSong=new Audio(bridgeSongUrl);
   bridgeSong.preload="auto";bridgeSong.loop=false;bridgeSong.volume=0;
   bridgeSongButton.textContent="Bridge song ready";
-  // Prime playback from the user's file-picker gesture so the later bridge trigger is not blocked.
-  bridgeSong.play().then(()=>{bridgeSong.pause();bridgeSong.currentTime=0;}).catch(()=>{});
+  if(m)updateBridgeSong(.016);
 };
 function updateBridgeAtmosphere(dt){
   const inside=m&&e.position.x>148&&e.position.x<181&&Math.abs(e.position.z+5)<7;
