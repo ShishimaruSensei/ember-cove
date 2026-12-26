@@ -86,3 +86,10 @@ A mysterious island exploration adventure. The island is the main character: a c
 - Use modular, readable geometry and deliberate UVs/materials.
 - Keep performance suitable for the Lenovo LOQ-class target; use LODs, instancing, and sensible shadow budgets.
 - V3 is the active experimental line. Do not modify or deploy V1 or V2 while working on V3.
+
+
+### Coastal seabird pass
+- Added a small animated flock of five low-poly seabirds with articulated wing pivots and a looping coastal flight path.
+- Birds are procedural scene geometry and update with the existing animation loop; no external assets or additional textures are required.
+- This is an atmospheric wildlife pass, not yet a complete animal simulation: flock response, landing, nesting, sound and player interaction remain future work.
+- Runtime appearance, visibility from key camera views and frame-time impact still require browser QA.
