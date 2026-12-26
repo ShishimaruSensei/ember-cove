@@ -11,8 +11,9 @@ V4 is a separate experimental branch and entry point. V1, V2 and V3 remain untou
 ## Current implementation
 - Lighthouse is positioned on a separate rocky headland with a tidal channel and broad stone causeway.
 - Causeway includes parapets, support piers, warm lanterns, a landing terrace and animated sea-spray particles; occasional larger bursts rise toward the parapet.
-- Walking speed is reduced while the player is on the bridge.
-- A bridge-specific overcast mood fades in during the crossing: cooler fog, reduced direct sunlight, lower environment intensity and slightly reduced exposure. This is a localized lighting/fog treatment, not a fully modelled cloud system yet.
+- Walking speed is reduced while the player is on the bridge. The movement surface now follows the raised causeway deck over the tidal cut instead of treating the channel as impassable water.
+- Vegetation placement is excluded from a corridor around the bridge to keep the crossing readable from the approach.
+- A bridge-specific storm mood fades in during the crossing: denser procedural cloud cover, cooler fog, reduced direct sunlight, lower environment intensity and slightly reduced exposure.
 - Added a dedicated **Bridge Crossing** camera preset to inspect the approach.
 - Added **Load bridge song**: choose an audio file from the player's device, and it fades in while walking across the bridge, then fades out on exit. The selected audio remains local to that browser session; no copyrighted recording is committed to the repository.
 - Existing lighthouse interior and underground bunker prototypes are preserved.
@@ -22,7 +23,7 @@ V4 is a separate experimental branch and entry point. V1, V2 and V3 remain untou
 - Headless Chrome loaded the V4 page and rendered the lighthouse exterior screenshot without a reported page exception.
 - The new Bridge Crossing camera still needs a focused visual inspection; the first screenshot used the Lighthouse preset and did not show the whole crossing.
 - End-to-end music playback and bridge traversal still need in-browser testing with the user's chosen audio file.
-- The bridge's physical collision and continuous walkable connection to both shores still require hands-on verification.
+- The bridge surface-height and movement logic are implemented, but the full crossing and both shore transitions still need hands-on in-browser verification.
 
 ## Not yet implemented
 - Full island enlargement and additional connected islands.
