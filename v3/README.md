@@ -99,3 +99,10 @@ A mysterious island exploration adventure. The island is the main character: a c
 - Added conservative horizontal approach bounds around the lighthouse, aircraft wreck and ancient sanctuary in Walk mode. The player can move away from these bounds; movement into their occupied footprint is resisted.
 - This is a first-pass landmark safeguard, not a full capsule/mesh collision system. Trees, rocks, cave walls, interior stairs and small props still need proper collision geometry and traversal tests.
 - The cave entrance is intentionally not enclosed by a circular blocker so the approach remains open; cave-wall collision is still outstanding.
+
+
+### Walking collision refinement
+- Refined the first-pass landmark collision response: when a diagonal step is blocked, the controller tests the horizontal axes separately so the player can slide along an obstacle instead of becoming stuck.
+- Retains the existing conservative ground-height step check and the landmark approach radii.
+- Validation: downloaded the current V3 HTML from the branch to the connected Windows development machine and ran Node's syntax checker against the embedded application script successfully.
+- Still not a full collision system: no capsule-vs-mesh collision, no tree/rock/prop colliders, and no runtime traversal verification of the cave or interiors yet.
