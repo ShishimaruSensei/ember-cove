@@ -37,6 +37,11 @@ A mysterious island exploration adventure. The island is the main character: a c
 - Strengthened animated underwater caustic light on submerged terrain.
 - Refined shallow-to-deep water colour absorption, underwater scatter, shoreline foam and surface ripples.
 
+### Coastal aircraft wreck prototype
+- Added a procedural coastal aircraft wreck near the shore, with a damaged fuselage, broken wing, cockpit glazing, engine nacelles, landing gear, torn panels and a debris trail.
+- Added a dedicated Aircraft Wreck camera view.
+- This is a static landmark prototype; visual placement, collision and interior exploration still need in-browser QA.
+
 ### Lighthouse prototype
 - Added procedural interior floors, spiral stair geometry, lantern-room details and a bunker room beneath the tower.
 - Added dedicated Lighthouse Interior and Bunker camera views.
