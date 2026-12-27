@@ -1,0 +1,50 @@
+# Ember Cove V5 — World, Discovery & Cinematic Expansion
+
+V5 is a separate development line based on the deployed V4 playable expedition. V4 remains the stable playable baseline and is not modified by V5 work. V5 is not deployed.
+
+## Creative target
+
+Turn the island into a place with layered history, dangerous discoveries, memorable traversal and three signature environmental experiences: the storm-battered lighthouse crossing, the post-horror hot-spring sanctuary, and the vast autumn mountain lake.
+
+The world should feel coherent and explorable. Landmarks, watercourses, vegetation, cliffs and paths must connect physically; discoveries should be earned through traversal rather than presented as disconnected set pieces.
+
+## Cinematic / discovery sequence
+
+1. **Aircraft wreck — opening:** grounded, restrained introduction to the crash site and the survivors. Establish the island before revealing its mysteries.
+2. **Lighthouse bridge:** cross to a separate, abandoned lighthouse island. Storm waves strike the sea walls, throw spray onto the bridge and physically soak the character. The ocean-facing lower masonry is salt-worn and marine-encrusted; vines favour sheltered, elevated and land-facing surfaces.
+3. **Bunker discovery:** an accidental find, with environmental clues and one brief skeleton or animal scare. Avoid turning every discovery into a cutscene.
+4. **First jungle snake:** a reactive gameplay encounter that teaches environmental awareness.
+5. **Ancient evidence:** cave paintings, recurring unknown inscriptions and bones protruding from the ground lead to excavation of multiple human skeletons. Preserve mystery; do not explain the writing immediately.
+6. **Cyclops encounter:** the deepest cave contains the creature. Build dread through scale, traces and sound before a sudden close reveal. The first encounter is a desperate escape, not a boss victory.
+7. **Hot-spring fall and recovery:** during the chase, the injured, exhausted character falls from a high cliff into the deep natural pool at the foot of the waterfall. The fall and water explain the spring's location and the character's survival. The character loses consciousness and wakes the next morning beside the spring, where its unusual natural properties help heal them. Morning audio begins with waterfall, birds and wind; music enters gradually. The spring is a peaceful sanctuary after horror.
+8. **Hidden mountain lake:** a narrow forest approach builds anticipation before an in-engine cinematic reveals a huge autumn lake, a distinctive monumental mountain (not necessarily Fuji), waterfalls, mist, reflections and expansive forest colour. Preserve player agency, allow skipping and return control smoothly.
+
+## World and asset requirements
+
+- Use the supplied model/reference candidates for lighthouse, trees, hammock, vines, volcano, jungle, ocean, aircraft crash, ancient ruins, caves, obsidian tools, bones, cyclops, homemade weapons, streams, hot springs, waterfalls and the autumn lake reference.
+- Audit each candidate's current licence, attribution, AI-use restrictions, download permission, topology, UVs, textures, scale and performance cost before importing. NoAI-labelled assets are excluded from AI-assisted use.
+- Aircraft wreckage must exist on land and as partially submerged ocean remains.
+- Survivor progression is visible: temporary hammocks and improvised shelter first, then more durable jungle huts and a developing camp.
+- Obsidian tools can use wooden handles for practical tools and bone handles for older, ceremonial or specialised pieces.
+- Ruins, caves and excavation sites must support exploration, not just serve as scenery.
+- The hidden lake should contrast with the tropical jungle through elevation, cooler atmosphere and autumn vegetation.
+- The hot spring should be a coherent geological feature: a high waterfall feeds a deep pool enclosed by rock walls, with an open sky above. Its exit is a narrow natural route through squeezed rock passages.
+
+## Production rules
+
+- Keep V4 deployable and unchanged; V5 work stays on `ember-cove-v5`.
+- Build a complete, traversable experience before pursuing fine visual polish.
+- Establish geography and gameplay routes before final prop placement and cinematic camera paths.
+- Prefer real-time in-engine sequences with authored camera rails, audio cues, skippability and clean gameplay handoffs.
+- Do not overuse forced cutscenes: use gameplay-led encounters for the snake, bunker scare and excavation; reserve stronger camera direction for the bridge, hot spring recovery and lake reveal.
+- Profile on the target laptop and keep performance scalable.
+- Do not deploy V5 without explicit approval.
+
+## First V5 milestones
+
+1. Inspect the V4 scene architecture and map the existing terrain, landmark coordinates, water systems and traversal.
+2. Create a V5 world blockout for the expanded island, separate lighthouse island/bridge, survivor camp, mountain basin, stream network, hot spring and cave system.
+3. Validate navigation, collision, elevation changes and water flow before detailed assets.
+4. Integrate licensed assets in priority order and replace placeholders.
+5. Implement the discovery sequence and cinematic/audio triggers.
+6. Run full traversal, interaction, save/load, performance and regression QA against V4's expedition loop.
