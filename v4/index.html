@@ -4606,7 +4606,7 @@ void main() {
 
 			#endif
 
-		}`};var cl=class extends gn{constructor(){super(),this.isOutputPass=!0,this.uniforms=hi.clone(Kr.uniforms),this.material=new As({name:Kr.name,uniforms:this.uniforms,vertexShader:Kr.vertexShader,fragmentShader:Kr.fragmentShader}),this._fsQuad=new Ri(this.material),this._outputColorSpace=null,this._toneMapping=null}render(t,e,n){this.uniforms.tDiffuse.value=n.texture,this.uniforms.toneMappingExposure.value=t.toneMappingExposure,(this._outputColorSpace!==t.outputColorSpace||this._toneMapping!==t.toneMapping)&&(this._outputColorSpace=t.outputColorSpace,this._toneMapping=t.toneMapping,this.material.defines={},Yt.getTransfer(this._outputColorSpace)===Qt&&(this.material.defines.SRGB_TRANSFER=""),this._toneMapping===Ir?this.material.defines.LINEAR_TONE_MAPPING="":this._toneMapping===Lr?this.material.defines.REINHARD_TONE_MAPPING="":this._toneMapping===Dr?this.material.defines.CINEON_TONE_MAPPING="":this._toneMapping===qi?this.material.defines.ACES_FILMIC_TONE_MAPPING="":this._toneMapping===Ur?this.material.defines.AGX_TONE_MAPPING="":this._toneMapping===Fr?this.material.defines.NEUTRAL_TONE_MAPPING="":this._toneMapping===Nr&&(this.material.defines.CUSTOM_TONE_MAPPING=""),this.material.needsUpdate=!0),this.renderToScreen===!0?(t.setRenderTarget(null),this._fsQuad.render(t)):(t.setRenderTarget(e),this.clear&&t.clear(t.autoClearColor,t.autoClearDepth,t.autoClearStencil),this._fsQuad.render(t))}dispose(){this.material.dispose(),this._fsQuad.dispose()}};var an={x:-15,z:-75},Te={x:184,z:-5},Pt={x:8,z:128},Fc={x:12,z:45};function Ci(i,t){let e=Math.sin(i*127.1+t*311.7)*43758.5453;return e-Math.floor(e)}function j_(i,t){let e=Math.floor(i),n=Math.floor(t),s=i-e,r=t-n,a=s*s*(3-2*s),o=r*r*(3-2*r),l=Ci(e,n),c=Ci(e+1,n),h=Ci(e,n+1),f=Ci(e+1,n+1);return l+(c-l)*a+(h-l)*o+(l-c-h+f)*a*o}function xe(i,t,e=5){let n=.5,s=0;for(let r=0;r<e;r++)s+=n*j_(i,t),[i,t]=[1.6*i-1.2*t,1.2*i+1.6*t],n*=.5;return s}var te=(i,t,e)=>{let n=Math.min(1,Math.max(0,(e-i)/(t-i)));return n*n*(3-2*n)};function XtBase(i,t){let e=Math.hypot(i,t*1.08),n=Math.atan2(t,i),r=174+31*xe(Math.cos(n)*2.2+7,Math.sin(n)*2.2+3)-14+26*Math.exp(-((i-Te.x)**2+(t-Te.z)**2)/900)-e,a=r<0?Math.max(-14,r*.11):Math.min(r,22)*.11+te(22,80,r)*5*xe(i*.03,t*.03),o=Math.hypot(i-an.x,t-an.z),l=Math.atan2(t-an.z,i-an.x);if(o<105){let f=Math.pow(1-o/105,1.55)*96,u=Math.pow(Math.abs(Math.sin(l*9+xe(i*.04,t*.04)*6)),.4);a+=f*(.86+.14*u)+(xe(i*.09,t*.09)-.5)*7*te(105,60,o),a-=te(17,4,o)*24,a-=te(1,.2,Math.abs(l-.9))*te(34,8,o)*11}a+=26*Math.exp(-((i-an.x+52)**2+(t-an.z-14)**2)/700)*(.8+.4*xe(i*.07,t*.07));let c=Math.hypot(i-Te.x,t-Te.z);a=a+(7-a)*te(30,11,c);let h=Math.hypot(i-Pt.x,t-Pt.z);return a=a+(1.7-a)*te(20,8,h),a+(r>0&&r<30?(xe(i*.25,t*.25)-.5)*.35*te(2,8,h):0)}function Xt(i,t){
+		}`};var cl=class extends gn{constructor(){super(),this.isOutputPass=!0,this.uniforms=hi.clone(Kr.uniforms),this.material=new As({name:Kr.name,uniforms:this.uniforms,vertexShader:Kr.vertexShader,fragmentShader:Kr.fragmentShader}),this._fsQuad=new Ri(this.material),this._outputColorSpace=null,this._toneMapping=null}render(t,e,n){this.uniforms.tDiffuse.value=n.texture,this.uniforms.toneMappingExposure.value=t.toneMappingExposure,(this._outputColorSpace!==t.outputColorSpace||this._toneMapping!==t.toneMapping)&&(this._outputColorSpace=t.outputColorSpace,this._toneMapping=t.toneMapping,this.material.defines={},Yt.getTransfer(this._outputColorSpace)===Qt&&(this.material.defines.SRGB_TRANSFER=""),this._toneMapping===Ir?this.material.defines.LINEAR_TONE_MAPPING="":this._toneMapping===Lr?this.material.defines.REINHARD_TONE_MAPPING="":this._toneMapping===Dr?this.material.defines.CINEON_TONE_MAPPING="":this._toneMapping===qi?this.material.defines.ACES_FILMIC_TONE_MAPPING="":this._toneMapping===Ur?this.material.defines.AGX_TONE_MAPPING="":this._toneMapping===Fr?this.material.defines.NEUTRAL_TONE_MAPPING="":this._toneMapping===Nr&&(this.material.defines.CUSTOM_TONE_MAPPING=""),this.material.needsUpdate=!0),this.renderToScreen===!0?(t.setRenderTarget(null),this._fsQuad.render(t)):(t.setRenderTarget(e),this.clear&&t.clear(t.autoClearColor,t.autoClearDepth,t.autoClearStencil),this._fsQuad.render(t))}dispose(){this.material.dispose(),this._fsQuad.dispose()}};var an={x:-15,z:-75},Te={x:184,z:-5},Pt={x:8,z:128},Fc={x:12,z:45};function Ci(i,t){let e=Math.sin(i*127.1+t*311.7)*43758.5453;return e-Math.floor(e)}function j_(i,t){let e=Math.floor(i),n=Math.floor(t),s=i-e,r=t-n,a=s*s*(3-2*s),o=r*r*(3-2*r),l=Ci(e,n),c=Ci(e+1,n),h=Ci(e,n+1),f=Ci(e+1,n+1);return l+(c-l)*a+(h-l)*o+(l-c-h+f)*a*o}function xe(i,t,e=5){let n=.5,s=0;for(let r=0;r<e;r++)s+=n*j_(i,t),[i,t]=[1.6*i-1.2*t,1.2*i+1.6*t],n*=.5;return s}var te=(i,t,e)=>{let n=Math.min(1,Math.max(0,(e-i)/(t-i)));return n*n*(3-2*n)};function XtBase(i,t){let e=Math.hypot(i,t*1.08),n=Math.atan2(t,i),r=174+31*xe(Math.cos(n)*2.2+7,Math.sin(n)*2.2+3)-14+26*Math.exp(-((i-Te.x)**2+(t-Te.z)**2)/900)-e,a=r<0?Math.max(-14,r*.11):Math.min(r,22)*.11+te(22,80,r)*5*xe(i*.03,t*.03),o=Math.hypot(i-an.x,t-an.z),l=Math.atan2(t-an.z,i-an.x);if(o<105){let f=Math.pow(1-o/105,1.55)*96,u=Math.pow(Math.abs(Math.sin(l*9+xe(i*.04,t*.04)*6)),.4);a+=f*(.86+.14*u)+(xe(i*.09,t*.09)-.5)*7*te(105,60,o),a-=te(17,4,o)*24,a-=te(1,.2,Math.abs(l-.9))*te(34,8,o)*11}a+=26*Math.exp(-((i-an.x+52)**2+(t-an.z-14)**2)/700)*(.8+.4*xe(i*.07,t*.07));let vd=Math.hypot(i-an.x,t-an.z);a+=18*Math.pow(te(82,0,vd),1.2)+12*Math.exp(-((vd-17)**2)/40)-30*Math.exp(-(vd*vd)/70);let c=Math.hypot(i-Te.x,t-Te.z);a=a+(7-a)*te(30,11,c);let h=Math.hypot(i-Pt.x,t-Pt.z);return a=a+(1.7-a)*te(20,8,h),a+(r>0&&r<30?(xe(i*.25,t*.25)-.5)*.35*te(2,8,h):0)}function Xt(i,t){
   let base=XtBase(i,t);
   // A narrow tidal channel separates the lighthouse headland from the main island.
   const channel=Math.exp(-((i-166)**2)/120-((t+5)**2)/22);
@@ -5079,15 +5079,15 @@ function buildBirdFlock(){
 }
 
 function buildGrassCover(){
-  // Art-directed groundcover: clustered grass follows the procedural terrain rather than carpeting the island uniformly.
+  // Five independently culled vegetation clusters. Each cluster is one instanced draw,
+  // with no per-blade objects and no grass shadow-map pass.
   const patches=[
-    {x:12,z:45,r:34,count:1250},
-    {x:-15,z:-75,r:43,count:1150},
-    {x:8,z:128,r:22,count:720},
-    {x:36,z:68,r:17,count:620},
-    {x:-70,z:178,r:22,count:520}
+    {x:12,z:45,r:34,count:2200},
+    {x:-15,z:-75,r:43,count:1800},
+    {x:8,z:128,r:22,count:1300},
+    {x:36,z:68,r:17,count:1100},
+    {x:-70,z:178,r:22,count:950}
   ];
-  // Two crossed vertical ribbons give each clump volume from every viewing angle.
   const geo=new re();
   geo.setAttribute("position",new Gt([
     -.065,-.41,0, .065,-.41,0, .006,.41,0, -.006,.41,0,
@@ -5096,54 +5096,183 @@ function buildGrassCover(){
   geo.setIndex([0,1,2,0,2,3,4,5,6,4,6,7]);
   geo.computeVertexNormals();
   const mat=new Fe({color:0xffffff,roughness:.96,metalness:0,side:Oe});
-  const instances=[];
+  const sway=shader=>{
+    shader.vertexShader=shader.vertexShader.replace("#include <common>","#include <common>\nuniform float uGrassTime;");
+    shader.vertexShader=shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nfloat grassPhase=instanceMatrix[3].x*.17+instanceMatrix[3].z*.13;\nfloat grassTip=max(position.y,0.0);\ntransformed.x+=sin(uGrassTime*1.05+grassPhase)*.052*grassTip;\ntransformed.z+=cos(uGrassTime*.82+grassPhase*1.31)*.019*grassTip;");
+  };
+  mat.onBeforeCompile=shader=>{shader.uniforms.uGrassTime=wn;sway(shader)};
+  const group=new Se(),dummy=new Ae(),tint=new wt();
+  let total=0;
   for(const patch of patches){
+    const instances=[];
     let made=0,tries=0;
-    while(made<patch.count&&tries<patch.count*8){
+    while(made<patch.count&&tries<patch.count*9){
       tries++;
       const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*patch.r;
       const x=patch.x+Math.cos(a)*r,z=patch.z+Math.sin(a)*r,y=Xt(x,z);
       if(y<2.1||y>58)continue;
+      // Keep the volcanic cone and its barren lava apron free of tropical groundcover.
+      if(Math.hypot(x-an.x,z-an.z)<55)continue;
       const slope=Math.abs(Xt(x+1,z)-Xt(x-1,z))+Math.abs(Xt(x,z+1)-Xt(x,z-1));
       if(slope>3.6)continue;
       if(Math.hypot(x-Pt.x,z-Pt.z)<6.5||Math.hypot(x-Te.x,z-Te.z)<23)continue;
-      if(Math.hypot(x-(-42),z-132)<10||Math.hypot(x-36,z-68)<9||Math.hypot(x-78,z-75)<8)continue;
+      if(Math.hypot(x+42,z-132)<10||Math.hypot(x-36,z-68)<9||Math.hypot(x-78,z-75)<8)continue;
       if(x>148&&x<181&&Math.abs(z+5)<8)continue;
       instances.push({x,z,y,h:.58+Math.random()*.62,w:.72+Math.random()*.72,rot:Math.random()*Math.PI,lean:(Math.random()-.5)*.18,hue:.225+Math.random()*.075,sat:.38+Math.random()*.28,light:.24+Math.random()*.17});
       made++;
     }
+    if(!instances.length)continue;
+    const grass=new zi(geo,mat,instances.length);
+    for(let i=0;i<instances.length;i++){
+      const b=instances[i];
+      dummy.position.set(b.x,b.y+b.h*.41,b.z);
+      dummy.rotation.set(b.lean,b.rot,0);
+      dummy.scale.set(b.w,b.h,1);
+      dummy.updateMatrix();
+      grass.setMatrixAt(i,dummy.matrix);
+      grass.setColorAt(i,tint.setHSL(b.hue,b.sat,b.light));
+    }
+    grass.instanceMatrix.needsUpdate=true;
+    if(grass.instanceColor)grass.instanceColor.needsUpdate=true;
+    grass.castShadow=false;
+    grass.receiveShadow=false;
+    grass.frustumCulled=true;
+    grass.computeBoundingSphere();
+    group.add(grass);
+    total+=instances.length;
   }
-  const grass=new zi(geo,mat,instances.length),dummy=new Ae(),tint=new wt();
-  for(let i=0;i<instances.length;i++){
-    const b=instances[i];
-    dummy.position.set(b.x,b.y+b.h*.41,b.z);
-    dummy.rotation.set(b.lean,b.rot,0);
-    dummy.scale.set(b.w,b.h,1);
-    dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix);
-    grass.setColorAt(i,tint.setHSL(b.hue,b.sat,b.light));
-  }
-  grass.instanceMatrix.needsUpdate=true;
-  if(grass.instanceColor)grass.instanceColor.needsUpdate=true;
-  grass.castShadow=true;grass.receiveShadow=true;grass.frustumCulled=false;
-  const sway=shader=>{
-    shader.uniforms.uGrassTime=wn;
-    shader.vertexShader=shader.vertexShader.replace("#include <common>","#include <common>\nuniform float uGrassTime;");
-    shader.vertexShader=shader.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
-      float grassPhase=instanceMatrix[3].x*.17+instanceMatrix[3].z*.13;
-      float grassTip=max(position.y,0.0);
-      transformed.x+=sin(uGrassTime*1.05+grassPhase)*.052*grassTip;
-      transformed.z+=cos(uGrassTime*.82+grassPhase*1.31)*.019*grassTip;`);
-  };
-  mat.onBeforeCompile=sway;
-  const depth=new Rs({depthPacking:cc});
-  depth.side=Oe;
-  depth.onBeforeCompile=sway;
-  grass.customDepthMaterial=depth;
-  grass.userData.bladeCount=instances.length;
-  return grass;
+  group.userData.bladeCount=total;
+  group.userData.clusterCount=group.children.length;
+  return group;
 }
 
-function ax(){let i=new el({antialias:!1,powerPreference:"high-performance"});i.shadowMap.enabled=!0,i.shadowMap.type=Vh,i.toneMapping=qi,i.toneMappingExposure=1.02,on("stage").appendChild(i.domElement);let t=new Ss;t.fog=new lr(new wt(0x9b8b78),.00112);let e=new qe(48,1,.3,4e3),n=Bc();t.add(n);{let I=new Ss;I.add(Bc());let P=new Us(i);t.environment=P.fromScene(I,0,1,3e3).texture,P.dispose()}t.environmentIntensity=.9,t.add(new Tr(8231128,4866096,1.35));let s=new Rr(16751186,2.75);s.position.copy(Gs).multiplyScalar(400),s.castShadow=!0,Object.assign(s.shadow.camera,{left:-210,right:210,top:150,bottom:-150,near:100,far:750}),s.shadow.bias=-2e-4,s.shadow.normalBias=.22,s.shadow.radius=2.4,t.add(s),t.add(fd(),pd());let r=Md(),a=Td(),o=Ed(),l=wd(),birds=buildBirdFlock(),interior=buildLighthouseInterior(),wreck=buildAirplaneWreck(),ruins=buildAncientRuins(),cave=buildForestCave();let lighthouseBridge=buildLighthouseBridge();let grassCover=buildGrassCover();t.add(r.group,bd(r),lighthouseBridge,a.group,o.group,l.group,birds,interior,wreck,ruins,cave,grassCover);
+function buildVolcano(){
+  const group=new Se();
+  const centerX=an.x,centerZ=an.z;
+  const basalt=new Fe({color:0x292725,roughness:.98,metalness:.02,flatShading:true});
+  const lava=new Fe({color:0xff6418,emissive:0xff3100,emissiveIntensity:2.15,roughness:.38,metalness:.05,side:Oe});
+  const magma=new Fe({color:0xff4810,emissive:0xff2500,emissiveIntensity:2.6,roughness:.3,metalness:.04});
+  const smokeMat=new Fe({color:0x777775,roughness:1,transparent:true,opacity:.105,depthWrite:false});
+  const steamMat=new Fe({color:0xb9c1c1,roughness:1,transparent:true,opacity:.19,depthWrite:false});
+  // The terrain itself forms the caldera: a raised fractured rim around a depressed crater.
+  const pool=new Ke(new nn(1,28,16),magma);
+  pool.scale.set(8.8,.12,8.8);
+  pool.position.set(centerX,Xt(centerX,centerZ)+.38,centerZ);
+  pool.renderOrder=2;
+  group.add(pool);
+  const craterLight=new Ar(0xff4a12,3.2,42,2);
+  craterLight.position.set(centerX,Xt(centerX,centerZ)+4,centerZ);
+  group.add(craterLight);
+
+  function samplePath(points){
+    const out=[];
+    for(let i=0;i<points.length-1;i++){
+      const a=points[i],b=points[i+1],steps=12;
+      for(let j=0;j<steps;j++){
+        const t=j/steps;
+        out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);
+      }
+    }
+    out.push(points[points.length-1]);
+    return out;
+  }
+  function makeRibbon(points,width,material,lift){
+    const sampled=samplePath(points),positions=[],indices=[];
+    for(let i=0;i<sampled.length;i++){
+      const p=sampled[i],prev=sampled[Math.max(0,i-1)],next=sampled[Math.min(sampled.length-1,i+1)];
+      let dx=next[0]-prev[0],dz=next[1]-prev[1],len=Math.hypot(dx,dz)||1;
+      const nx=-dz/len,nz=dx/len,t=i/(sampled.length-1);
+      const taper=.38+.62*Math.sin(Math.PI*t)**.32,half=width*.5*taper;
+      for(const side of [-1,1]){
+        const x=p[0]+nx*half*side,z=p[1]+nz*half*side;
+        positions.push(x,Xt(x,z)+lift,z);
+      }
+      if(i<sampled.length-1){
+        const k=i*2;
+        indices.push(k,k+1,k+2,k+1,k+3,k+2);
+      }
+    }
+    const geometry=new re();
+    geometry.setAttribute("position",new Gt(positions,3));
+    geometry.setIndex(indices);
+    geometry.computeVertexNormals();
+    const mesh=new Ke(geometry,material);
+    mesh.frustumCulled=true;
+    mesh.castShadow=false;
+    mesh.receiveShadow=false;
+    mesh.renderOrder=2;
+    group.add(mesh);
+    return mesh;
+  }
+  // Three separate branching lava rivers. Dark cooled margins make the flow read at a distance.
+  const routes=[
+    [[-15,-58],[-18,-76],[-23,-94],[-30,-114],[-37,-135],[-43,-155],[-48,-174]],
+    [[-3,-63],[7,-81],[19,-99],[31,-117],[43,-136],[53,-154],[59,-166]],
+    [[-27,-62],[-43,-75],[-60,-89],[-79,-103],[-98,-116],[-116,-130],[-128,-139]]
+  ];
+  const shoreEnds=[];
+  for(const route of routes){
+    makeRibbon(route,4.8,basalt,.16);
+    makeRibbon(route,1.42,lava,.31);
+    shoreEnds.push(route[route.length-1]);
+  }
+  // Broken black basalt and obsidian fragments mark where the hottest flows meet the sea.
+  for(const end of shoreEnds){
+    for(let i=0;i<9;i++){
+      const a=i*2.399,rad=2.2+(i%4)*1.05;
+      const x=end[0]+Math.cos(a)*rad,z=end[1]+Math.sin(a)*rad;
+      const rock=new Ke(new yr(1,1),basalt,group,x,Xt(x,z)+.22,z);
+      rock.scale.set(.8+(i%3)*.35,.22+(i%2)*.16,.65+(i%4)*.2);
+      rock.rotation.set(i*.31,a,i*.17);
+    }
+  }
+  // Smoke over the caldera and pale steam where the lava reaches the ocean.
+  const smoke=[],steam=[];
+  for(let i=0;i<12;i++){
+    const mesh=new Ke(new nn(1,9,7),smokeMat);
+    const phase=i*1.71,baseY=Xt(centerX,centerZ)+9+(i%4)*5;
+    mesh.scale.set(2.8+(i%3)*1.2,3.8+(i%4)*1.4,2.8+(i%2)*1.5);
+    mesh.position.set(centerX+Math.sin(phase)*3,baseY,centerZ+Math.cos(phase)*3);
+    group.add(mesh);
+    smoke.push({mesh,phase,baseY});
+  }
+  for(const end of shoreEnds){
+    for(let i=0;i<5;i++){
+      const mesh=new Ke(new nn(1,9,7),steamMat);
+      const phase=i*1.27+end[0],baseY=Math.max(1.2,Xt(end[0],end[1]))+3+i*2.4;
+      mesh.scale.set(2.3+(i%2),3.8+(i%3),2.4+(i%2)*.8);
+      mesh.position.set(end[0]+Math.sin(phase)*2,baseY,end[1]+Math.cos(phase)*2);
+      group.add(mesh);
+      steam.push({mesh,phase,baseY,x:end[0],z:end[1]});
+    }
+  }
+  const shoreLight=new Ar(0xff6a22,2.1,28,2);
+  shoreLight.position.set(shoreEnds[0][0],Math.max(1,Xt(shoreEnds[0][0],shoreEnds[0][1]))+2,shoreEnds[0][1]);
+  group.add(shoreLight);
+  group.userData.update=time=>{
+    lava.emissiveIntensity=2.0+.32*Math.sin(time*2.15);
+    magma.emissiveIntensity=2.35+.4*Math.sin(time*1.65);
+    craterLight.intensity=3.0+.45*Math.sin(time*1.8);
+    for(const s of smoke){
+      const drift=(time*.72+s.phase)%20;
+      s.mesh.position.y=s.baseY+drift;
+      s.mesh.position.x=centerX+Math.sin(time*.16+s.phase)*3.4;
+      s.mesh.position.z=centerZ+Math.cos(time*.13+s.phase)*3.2;
+      s.mesh.material=smokeMat;
+    }
+    for(const s of steam){
+      s.mesh.position.y=s.baseY+(time*.95+s.phase%4)%12;
+      s.mesh.position.x=s.x+Math.sin(time*.22+s.phase)*2.2;
+      s.mesh.position.z=s.z+Math.cos(time*.19+s.phase)*2.2;
+    }
+  };
+  group.userData.landmark="volcano";
+  group.userData.description="A cratered volcanic ridge with branching lava rivers, obsidian shore and rising steam";
+  return group;
+}
+
+
+function ax(){let i=new el({antialias:!1,powerPreference:"high-performance"});i.shadowMap.enabled=!0,i.shadowMap.type=Vh,i.toneMapping=qi,i.toneMappingExposure=1.02,on("stage").appendChild(i.domElement);let t=new Ss;t.fog=new lr(new wt(0x9b8b78),.00112);let e=new qe(48,1,.3,4e3),n=Bc();t.add(n);{let I=new Ss;I.add(Bc());let P=new Us(i);t.environment=P.fromScene(I,0,1,3e3).texture,P.dispose()}t.environmentIntensity=.9,t.add(new Tr(8231128,4866096,1.35));let s=new Rr(16751186,2.75);s.position.copy(Gs).multiplyScalar(400),s.castShadow=!0,Object.assign(s.shadow.camera,{left:-210,right:210,top:150,bottom:-150,near:100,far:750}),s.shadow.bias=-2e-4,s.shadow.normalBias=.22,s.shadow.radius=2.4,t.add(s),t.add(fd(),pd());let r=Md(),a=Td(),o=Ed(),l=wd(),birds=buildBirdFlock(),interior=buildLighthouseInterior(),wreck=buildAirplaneWreck(),ruins=buildAncientRuins(),cave=buildForestCave();let lighthouseBridge=buildLighthouseBridge();let grassCover=buildGrassCover(),volcano=buildVolcano();t.add(r.group,bd(r),lighthouseBridge,a.group,o.group,l.group,birds,interior,wreck,ruins,cave,grassCover,volcano);
 // V4 expedition: recover the beacon's three missing components.
 const ecSaveKey='ember-cove-v4-expedition-v1';let ecSaved={version:1,collected:[],discovered:[],beaconRestored:false};try{const v=JSON.parse(localStorage.getItem(ecSaveKey)||'null');if(v&&v.version===1)ecSaved={...ecSaved,...v}}catch(_){}
 const ecCollected=new Set(Array.isArray(ecSaved.collected)?ecSaved.collected:[]);let ecBeaconRestored=!!ecSaved.beaconRestored;
@@ -5198,7 +5327,7 @@ function updateBridgeSong(dt){
     bridgeSongStarted=false;
   }
 }
-function updateDiscoveries(time){if(!m&&!free)return;let changed=false;for(const d of discoveries){if(discovered.has(d.name))continue;if(Math.hypot(e.position.x-d.x,e.position.z-d.z)<d.r){discovered.add(d.name);toast.textContent="Discovered · "+d.name;toast.classList.add("show");toastUntil=time+4;changed=true;break}}if(changed){ecSave();ecQuestUI()}if(toast.classList.contains("show")&&time>toastUntil)toast.classList.remove("show")}function L(I,P){if(f===1&&++R%4===0&&(s.shadow.needsUpdate=!0),wn.value=I,a.update(I),o.update(I),l.update(I,e),birds.userData.update(I),lighthouseBridge.userData.update(I),updateDiscoveries(I),ecTick(P,I),updateBridgeAtmosphere(P),updateBridgeSong(P),M){M.k=Math.min(1,M.k+P/1.8);let U=M.k*M.k*(3-2*M.k);e.position.lerpVectors(M.a,M.p,U),x.target.lerpVectors(M.b,M.t,U),M.k===1&&(M=null)}if(m){let U=(b.KeyW||b.ArrowUp?1:0)-(b.KeyS||b.ArrowDown?1:0),z=(b.KeyD||b.ArrowRight?1:0)-(b.KeyA||b.ArrowLeft?1:0),N=Math.hypot(U,z)||1;U/=N,z/=N;let bridgeZone=e.position.x>148&&e.position.x<181&&Math.abs(e.position.z+5)<7,H=(b.ShiftLeft?12:4)*P*(bridgeZone?.62:1),B=e.position.x+(-Math.sin(g)*U+Math.cos(g)*z)*H,q=e.position.z+(-Math.cos(g)*U-Math.sin(g)*z)*H,bridgeSurface=(X,Z)=>X>=150.5&&X<=177.5&&Math.abs(Z+5)<2.18?2.15+(X-151)/26*2.35:null,canWalk=(X,Z)=>{let deck=bridgeSurface(X,Z),ground=deck===null?Xt(X,Z):deck,baseDeck=bridgeSurface(e.position.x,e.position.z),base=baseDeck===null?Xt(e.position.x,e.position.z):baseDeck;if(deck===null&&ground<=-.6||Math.abs(ground-base)>=2.35)return!1;return!walkObstacles.some(o=>{let before=Math.hypot(e.position.x-o.x,e.position.z-o.z),after=Math.hypot(X-o.x,Z-o.z);return after<o.r&&after<before})};if(canWalk(B,q))e.position.x=B,e.position.z=q;else{canWalk(B,e.position.z)&&(e.position.x=B),canWalk(e.position.x,q)&&(e.position.z=q)}let deck=bridgeSurface(e.position.x,e.position.z),ground=deck===null?Xt(e.position.x,e.position.z):deck;e.position.y=(deck===null?Math.max(ground,0):ground)+1.7,e.rotation.set(S,g,0,"YXZ")}else if(free){let U=(b.KeyW||b.ArrowUp?1:0)-(b.KeyS||b.ArrowDown?1:0),z=(b.KeyD||b.ArrowRight?1:0)-(b.KeyA||b.ArrowLeft?1:0),N=Math.hypot(U,z)||1;U/=N,z/=N;let H=new D;e.getWorldDirection(H),H.y=0,H.normalize();let B=new D().crossVectors(H,new D(0,1,0)).normalize(),speed=b.ShiftLeft?44:22,q=H.multiplyScalar(U*speed*P).add(B.multiplyScalar(z*speed*P));q.y=((b.KeyE?1:0)-(b.KeyQ?1:0))*18*P,e.position.add(q),e.position.x=Math.max(-275,Math.min(275,e.position.x)),e.position.z=Math.max(-275,Math.min(275,e.position.z)),e.position.y=Math.max(-12,Math.min(320,e.position.y)),x.target.add(q),x.target.x=Math.max(-275,Math.min(275,x.target.x)),x.target.z=Math.max(-275,Math.min(275,x.target.z)),x.target.y=Math.max(-12,Math.min(320,x.target.y)),x.update()}else{x.update();let U=Math.max(Xt(e.position.x,e.position.z),0)+.7;e.position.y<U&&(e.position.y=U)}on("forward").hidden=!m,n.position.copy(e.position),r.update(e.position),v?.update(e)}if(p(1),y("camp",!0),window.shot=(I,P=12.3)=>{if(y(I==="snake"?"camp":I,!0),I==="snake"){l.update(P,e);let z=l.snakes[0].head;e.position.set(z.x+1.4,z.y+1,z.z+1.4),x.target.copy(z),x.update()}L(P,0),i.info.autoReset=!1,i.info.reset(),c.render();let U={...i.info.render};return i.info.autoReset=!0,U},!Rd){y("hero",!0);let I=performance.now(),P=0,U=0,z=0,H=0;i.setAnimationLoop(B=>{let q=Math.min(.05,(B-I)/1e3);if(P+=(B-I)/1e3,I=B,z+=q,U++,L(z,q),c.render(),P>1){let W=Math.round(U/P);on("fps").textContent=W+" fps",P=0,U=0,H=W<48?H+1:0,H>4&&f>0&&(p(f-1),on("quality").value=f,H=0)}})}on("quality").value=f,on("loading").hidden=!0,window.ready=!0}requestAnimationFrame(()=>setTimeout(()=>{try{ax()}catch(i){console.error(i),on("loading").textContent="This scene needs WebGL 2, which did not start in this browser. ("+i.message+")"}},30));})();
+function updateDiscoveries(time){if(!m&&!free)return;let changed=false;for(const d of discoveries){if(discovered.has(d.name))continue;if(Math.hypot(e.position.x-d.x,e.position.z-d.z)<d.r){discovered.add(d.name);toast.textContent="Discovered · "+d.name;toast.classList.add("show");toastUntil=time+4;changed=true;break}}if(changed){ecSave();ecQuestUI()}if(toast.classList.contains("show")&&time>toastUntil)toast.classList.remove("show")}function L(I,P){if(f===1&&++R%4===0&&(s.shadow.needsUpdate=!0),wn.value=I,a.update(I),o.update(I),l.update(I,e),birds.userData.update(I),lighthouseBridge.userData.update(I),volcano.userData.update(I),updateDiscoveries(I),ecTick(P,I),updateBridgeAtmosphere(P),updateBridgeSong(P),M){M.k=Math.min(1,M.k+P/1.8);let U=M.k*M.k*(3-2*M.k);e.position.lerpVectors(M.a,M.p,U),x.target.lerpVectors(M.b,M.t,U),M.k===1&&(M=null)}if(m){let U=(b.KeyW||b.ArrowUp?1:0)-(b.KeyS||b.ArrowDown?1:0),z=(b.KeyD||b.ArrowRight?1:0)-(b.KeyA||b.ArrowLeft?1:0),N=Math.hypot(U,z)||1;U/=N,z/=N;let bridgeZone=e.position.x>148&&e.position.x<181&&Math.abs(e.position.z+5)<7,H=(b.ShiftLeft?12:4)*P*(bridgeZone?.62:1),B=e.position.x+(-Math.sin(g)*U+Math.cos(g)*z)*H,q=e.position.z+(-Math.cos(g)*U-Math.sin(g)*z)*H,bridgeSurface=(X,Z)=>X>=150.5&&X<=177.5&&Math.abs(Z+5)<2.18?2.15+(X-151)/26*2.35:null,canWalk=(X,Z)=>{let deck=bridgeSurface(X,Z),ground=deck===null?Xt(X,Z):deck,baseDeck=bridgeSurface(e.position.x,e.position.z),base=baseDeck===null?Xt(e.position.x,e.position.z):baseDeck;if(deck===null&&ground<=-.6||Math.abs(ground-base)>=2.35)return!1;return!walkObstacles.some(o=>{let before=Math.hypot(e.position.x-o.x,e.position.z-o.z),after=Math.hypot(X-o.x,Z-o.z);return after<o.r&&after<before})};if(canWalk(B,q))e.position.x=B,e.position.z=q;else{canWalk(B,e.position.z)&&(e.position.x=B),canWalk(e.position.x,q)&&(e.position.z=q)}let deck=bridgeSurface(e.position.x,e.position.z),ground=deck===null?Xt(e.position.x,e.position.z):deck;e.position.y=(deck===null?Math.max(ground,0):ground)+1.7,e.rotation.set(S,g,0,"YXZ")}else if(free){let U=(b.KeyW||b.ArrowUp?1:0)-(b.KeyS||b.ArrowDown?1:0),z=(b.KeyD||b.ArrowRight?1:0)-(b.KeyA||b.ArrowLeft?1:0),N=Math.hypot(U,z)||1;U/=N,z/=N;let H=new D;e.getWorldDirection(H),H.y=0,H.normalize();let B=new D().crossVectors(H,new D(0,1,0)).normalize(),speed=b.ShiftLeft?44:22,q=H.multiplyScalar(U*speed*P).add(B.multiplyScalar(z*speed*P));q.y=((b.KeyE?1:0)-(b.KeyQ?1:0))*18*P,e.position.add(q),e.position.x=Math.max(-275,Math.min(275,e.position.x)),e.position.z=Math.max(-275,Math.min(275,e.position.z)),e.position.y=Math.max(-12,Math.min(320,e.position.y)),x.target.add(q),x.target.x=Math.max(-275,Math.min(275,x.target.x)),x.target.z=Math.max(-275,Math.min(275,x.target.z)),x.target.y=Math.max(-12,Math.min(320,x.target.y)),x.update()}else{x.update();let U=Math.max(Xt(e.position.x,e.position.z),0)+.7;e.position.y<U&&(e.position.y=U)}on("forward").hidden=!m,n.position.copy(e.position),r.update(e.position),v?.update(e)}if(p(1),y("camp",!0),window.shot=(I,P=12.3)=>{if(y(I==="snake"?"camp":I,!0),I==="snake"){l.update(P,e);let z=l.snakes[0].head;e.position.set(z.x+1.4,z.y+1,z.z+1.4),x.target.copy(z),x.update()}L(P,0),i.info.autoReset=!1,i.info.reset(),c.render();let U={...i.info.render};return i.info.autoReset=!0,U},!Rd){y("hero",!0);let I=performance.now(),P=0,U=0,z=0,H=0;i.setAnimationLoop(B=>{let q=Math.min(.05,(B-I)/1e3);if(P+=(B-I)/1e3,I=B,z+=q,U++,L(z,q),c.render(),P>1){let W=Math.round(U/P);on("fps").textContent=W+" fps",P=0,U=0,H=W<48?H+1:0,H>4&&f>0&&(p(f-1),on("quality").value=f,H=0)}})}on("quality").value=f,on("loading").hidden=!0,window.ready=!0}requestAnimationFrame(()=>setTimeout(()=>{try{ax()}catch(i){console.error(i),on("loading").textContent="This scene needs WebGL 2, which did not start in this browser. ("+i.message+")"}},30));})();
 /*! Bundled license information:
 
 three/build/three.core.js:
