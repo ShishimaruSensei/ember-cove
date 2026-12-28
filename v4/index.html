@@ -5156,7 +5156,7 @@ function buildVolcano(){
   const smokeMat=new Fe({color:0x777775,roughness:1,transparent:true,opacity:.105,depthWrite:false});
   const steamMat=new Fe({color:0xb9c1c1,roughness:1,transparent:true,opacity:.19,depthWrite:false});
   // The terrain itself forms the caldera: a raised fractured rim around a depressed crater.
-  const pool=Ke(new nn(1,28,16),magma);
+  const pool=Ke(new nn(1,28,16),magma,group);
   pool.scale.set(8.8,.12,8.8);
   pool.position.set(centerX,Xt(centerX,centerZ)+.38,centerZ);
   pool.renderOrder=2;
@@ -5197,7 +5197,7 @@ function buildVolcano(){
     geometry.setAttribute("position",new Gt(positions,3));
     geometry.setIndex(indices);
     geometry.computeVertexNormals();
-    const mesh=Ke(geometry,material);
+    const mesh=Ke(geometry,material,group);
     mesh.frustumCulled=true;
     mesh.castShadow=false;
     mesh.receiveShadow=false;
