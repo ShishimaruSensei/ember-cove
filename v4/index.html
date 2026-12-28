@@ -5087,13 +5087,14 @@ function buildGrassCover(){
     {x:36,z:68,r:17,count:620},
     {x:-70,z:178,r:22,count:520}
   ];
-  const geo=new en(.13,.82,1,2);
-  const p=geo.attributes.position;
-  for(let i=0;i<p.count;i++){
-    const y=p.getY(i),taper=1-Math.max(0,y/.41)*.9;
-    p.setX(i,p.getX(i)*taper);
-  }
-  p.needsUpdate=true;geo.computeVertexNormals();
+  // Two crossed vertical ribbons give each clump volume from every viewing angle.
+  const geo=new re();
+  geo.setAttribute("position",new Gt([
+    -.065,-.41,0, .065,-.41,0, .006,.41,0, -.006,.41,0,
+    0,-.41,-.065, 0,-.41,.065, 0,.41,.006, 0,.41,-.006
+  ],3));
+  geo.setIndex([0,1,2,0,2,3,4,5,6,4,6,7]);
+  geo.computeVertexNormals();
   const mat=new Fe({color:0xffffff,roughness:.96,metalness:0,side:Oe});
   const instances=[];
   for(const patch of patches){
@@ -5115,7 +5116,7 @@ function buildGrassCover(){
   const grass=new zi(geo,mat,instances.length),dummy=new Ae(),tint=new wt();
   for(let i=0;i<instances.length;i++){
     const b=instances[i];
-    dummy.position.set(b.x,b.y+b.h*.5,b.z);
+    dummy.position.set(b.x,b.y+b.h*.41,b.z);
     dummy.rotation.set(b.lean,b.rot,0);
     dummy.scale.set(b.w,b.h,1);
     dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix);
@@ -5135,6 +5136,7 @@ function buildGrassCover(){
   };
   mat.onBeforeCompile=sway;
   const depth=new Rs({depthPacking:cc});
+  depth.side=Oe;
   depth.onBeforeCompile=sway;
   grass.customDepthMaterial=depth;
   grass.userData.bladeCount=instances.length;
