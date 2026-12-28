@@ -28,9 +28,10 @@ The user's concept frames guide the overall composition: a much larger island, a
 - Existing lighthouse interior and underground bunker prototypes.
 - Expanded central island radius and updated water micro-normal/specular shading with project-authored FBM and GGX-style terms.
 - Added a cratered volcanic summit directly into the procedural terrain height field, with a depressed caldera, raised rim, glowing magma pool and three branching lava rivers descending toward the coast.
-- Added fractured dark basalt margins, cooled obsidian shoreline fragments, animated crater smoke and coastal steam plumes where lava reaches the ocean.
+- Corrected the tidal-channel carve so it affects only the lighthouse channel instead of accidentally capping elevation across the entire island; this restores the intended high-relief terrain and allows the volcano profile to read correctly.
+- Added fractured dark basalt margins, instanced cooled-obsidian shoreline fragments, instanced animated crater smoke and coastal steam plumes where lava reaches the ocean.
 - Expanded tropical groundcover to up to 7,350 low-poly grass clumps, grouped into five independently frustum-culled instanced clusters. Grass uses vertex-shader wind, per-instance colour variation and skips the volcanic exclusion zone.
-- Grass does not cast or receive shadows, avoiding a costly additional shadow-map pass; each cluster is culled as a unit rather than forcing the complete grass field to render.
+- Grass does not cast or receive shadows, avoiding a costly additional shadow-map pass; each cluster is culled as a unit rather than forcing the complete grass field to render. Volcano shoreline rocks, smoke and steam are also instanced to keep their draw-call overhead low.
 
 ## Reference use and licensing
 
