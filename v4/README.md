@@ -27,6 +27,10 @@ The user's concept frames guide the overall composition: a much larger island, a
 - Local audio file picker for the bridge song; playback fades in during the crossing and fades out on exit. Audio remains local to the browser session; no copyrighted recording is committed.
 - Existing lighthouse interior and underground bunker prototypes.
 - Expanded central island radius and updated water micro-normal/specular shading with project-authored FBM and GGX-style terms.
+- Added a cratered volcanic summit directly into the procedural terrain height field, with a depressed caldera, raised rim, glowing magma pool and three branching lava rivers descending toward the coast.
+- Added fractured dark basalt margins, cooled obsidian shoreline fragments, animated crater smoke and coastal steam plumes where lava reaches the ocean.
+- Expanded tropical groundcover to up to 7,350 low-poly grass clumps, grouped into five independently frustum-culled instanced clusters. Grass uses vertex-shader wind, per-instance colour variation and skips the volcanic exclusion zone.
+- Grass does not cast or receive shadows, avoiding a costly additional shadow-map pass; each cluster is culled as a unit rather than forcing the complete grass field to render.
 
 ## Reference use and licensing
 
@@ -45,11 +49,11 @@ The user's concept frames guide the overall composition: a much larger island, a
 
 ## Remaining work before calling the game complete
 
-- Full island expansion, volcanic ridge, waterfall-to-ocean route, larger survivor settlement, wrecked boats and the broader backside of the island.
+- Full island expansion, a more developed waterfall-to-ocean route, larger survivor settlement, wrecked boats and the broader backside of the island.
 - Improve landmark traversal, collision coverage and world boundaries.
 - Replace temporary salvage primitives with authored, art-directed props and environmental storytelling.
 - Complete lighthouse interior/bunker progression and add a meaningful ending after the rescue signal.
-- Save/load polish, settings, menu, audio mix, performance profiling and full regression QA.
+- Save/load polish, settings, menu, audio mix, performance profiling and full regression QA. The latest volcano and vegetation additions still require browser runtime validation and a visual playtest.
 
 ## Preview deployment
 
