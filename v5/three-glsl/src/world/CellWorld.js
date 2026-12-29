@@ -23,7 +23,7 @@ const terrainHeight = (x, z) => {
   const hills = noise(x, z, 30, 4) * 5 + noise(x, z, 12, 8) * 1.8;
   const ridge = Math.max(0, 1 - Math.abs(x + 0.38 * z - 15) / 28) * 15;
   const peak = Math.max(0, 1 - Math.sqrt((x + 19) ** 2 + (z + 28) ** 2) / 34) ** 2 * 18;
-  return Math.max(-1.8, (1.5 + hills + ridge + peak) * edge - 1.8);
+  return (1.5 + hills + ridge + peak) * edge - 7.5 * (1 - edge);
 };
 
 function makeCanvasTexture(THREE, kind) {
@@ -135,7 +135,7 @@ export class CellWorld {
     this.add(terrain, 0, 0);
 
     const underGeo = new T.PlaneGeometry(250, 250, 1, 1); underGeo.rotateX(-Math.PI / 2);
-    const bed = new T.Mesh(underGeo, this.materials.waterBed); bed.position.y = -5.2;
+    const bed = new T.Mesh(underGeo, this.materials.waterBed); bed.position.y = -8.1;
     bed.receiveShadow = true; this.add(bed, 0, 0);
 
     // Exposed geological strata wrap the island's eroded outer shelf.
@@ -157,7 +157,7 @@ export class CellWorld {
     const T = this.THREE;
     for (let i = 0; i < 34; i++) {
       const a = i / 34 * Math.PI * 2;
-      const x = Math.cos(a) * 61, z = Math.sin(a) * 61;
+      const x = Math.cos(a) * 76, z = Math.sin(a) * 76;
       const h = terrainHeight(x, z);
       for (let j = 0; j < 3; j++) {
         const boulder = new T.Mesh(new T.IcosahedronGeometry(1, 1), this.materials.stone);
@@ -208,7 +208,16 @@ export class CellWorld {
     const T = this.THREE;
     // Lighthouse island: a tapering masonry tower with real wall thickness cues,
     // stone courses, buttresses, lantern gallery, metal framing and weathered roof.
-    const lx = 38, lz = -24, ly = terrainHeight(lx, lz);
+    const lx = 92, lz = -10, ly = 2.8;
+    const lighthouseIsland = new T.Group(); lighthouseIsland.name = "Separate lighthouse islet · exposed basalt shelf";
+    const isletCore = new T.Mesh(new T.DodecahedronGeometry(1, 2), this.materials.stone);
+    isletCore.scale.set(13, 4.2, 11); isletCore.position.set(lx, -1.25, lz); isletCore.castShadow = true; isletCore.receiveShadow = true; lighthouseIsland.add(isletCore);
+    for (let i = 0; i < 18; i++) {
+      const a = i / 18 * Math.PI * 2, rock = new T.Mesh(new T.IcosahedronGeometry(1, 1), this.materials.stone);
+      rock.position.set(lx + Math.cos(a) * (9 + hash(i, 2) * 3), -1.7 + hash(i, 3) * 1.2, lz + Math.sin(a) * (8 + hash(i, 4) * 3));
+      rock.scale.set(2.4 + hash(i, 5) * 2, 1.8 + hash(i, 6) * 2, 2.2 + hash(i, 7) * 2); rock.castShadow = true; lighthouseIsland.add(rock);
+    }
+    this.add(lighthouseIsland, lx, lz);
     const lighthouse = new T.Group(); lighthouse.name = "Lighthouse · masonry tower and lantern room";
     this.cylinder(lighthouse, "Octagonal lighthouse foundation", 5.2, 5.8, 1.6, [0, .8, 0], this.materials.stone, 8);
     this.cylinder(lighthouse, "Tapered lighthouse shaft", 3.25, 4.4, 22, [0, 12, 0], this.materials.plaster, 12);
@@ -276,13 +285,13 @@ export class CellWorld {
     this.box(shed, "Timber store walls", [7.3, 3.5, 5.3], [0, 2.5, 0], this.materials.wood);
     this.box(shed, "Store front dark opening", [2.3, 2.7, .15], [0, 2.2, 2.68], this.materials.woodDark);
     this.makeGableRoof(shed, 0, 4.25, 0, 8, 3.6, 1.8);
-    shed.position.set(44, terrainHeight(44, -14), -14); shed.rotation.y = .2;
+    shed.position.set(86, 1.5, 0); shed.rotation.y = .2;
     this.add(shed, 44, -14);
 
     // A physically readable stone-and-timber bridge linking the mainland to the lighthouse rock.
     const bridge = new T.Group(); bridge.name = "Lighthouse causeway bridge";
-    for (let i = 0; i < 13; i++) {
-      const z = 10 - i * 4.1;
+    for (let i = 0; i < 15; i++) {
+      const z = 28 - i * 4.0;
       const deck = this.box(bridge, "Individual weathered bridge deck plank", [7.4, .35, 3.9], [0, 0, z], i % 3 ? this.materials.wood : this.materials.woodDark);
       deck.rotation.y = (hash(i, 2) - .5) * .025;
       if (i % 3 === 0) for (const x of [-3.2, 3.2]) {
@@ -290,10 +299,10 @@ export class CellWorld {
       }
     }
     for (const x of [-3.2, 3.2]) {
-      const rail = this.box(bridge, "Bridge handrail", [.3, .28, 52], [x, 1.55, -14], this.materials.wood);
+      const rail = this.box(bridge, "Bridge handrail", [.3, .28, 62], [x, 1.55, -1], this.materials.wood);
       rail.rotation.z = 0;
     }
-    bridge.position.set(40, -0.15, 12); bridge.rotation.y = -.15;
+    bridge.position.set(78.5, -0.15, 19); bridge.rotation.y = 2.706;
     this.add(bridge, 40, 12);
   }
 
@@ -336,7 +345,7 @@ export class CellWorld {
 
     // Mangrove roots along the eastern tidal edge.
     for (let i = 0; i < 19; i++) {
-      const x = 48 + hash(i, 1) * 9, z = -34 + i * 3.2, y = terrainHeight(x, z);
+      const x = 73 + hash(i, 1) * 7, z = -34 + i * 3.2, y = terrainHeight(x, z);
       const root = new T.Mesh(new T.CylinderGeometry(.08, .24, 4.2, 6), this.materials.bark);
       root.position.set(x, y + 1.7, z); root.rotation.z = -.42 + hash(i, 4) * .8; root.castShadow = true;
       this.add(root, x, z);
@@ -539,14 +548,14 @@ export class CellWorld {
       blending: T.AdditiveBlending, side: T.DoubleSide
     });
     const caustics = new T.Mesh(new T.PlaneGeometry(220, 220, 1, 1), causticsMaterial);
-    caustics.rotation.x = -Math.PI / 2; caustics.position.y = -4.86;
+    caustics.rotation.x = -Math.PI / 2; caustics.position.y = -7.72;
     caustics.name = "Animated underwater caustics · depth attenuated";
     this.add(caustics, 0, 0); this.causticsMaterial = causticsMaterial;
 
     // Shore foam is a broken, irregular ring rather than a perfect outline.
     const foamMat = new T.MeshBasicMaterial({ color: "#c4d6c8", transparent: true, opacity: .34, side: T.DoubleSide });
     for (let i = 0; i < 110; i++) {
-      const a = i / 110 * Math.PI * 2, r = 62 + hash(i, 2) * 3;
+      const a = i / 110 * Math.PI * 2, r = 75 + hash(i, 2) * 3;
       const patch = new T.Mesh(new T.RingGeometry(.45, 1.3 + hash(i, 4) * 1.8, 9), foamMat);
       patch.rotation.x = -Math.PI / 2; patch.position.set(Math.cos(a) * r, -.94, Math.sin(a) * r);
       patch.scale.set(1.1 + hash(i, 7), .45 + hash(i, 9) * .5, 1);
@@ -554,10 +563,10 @@ export class CellWorld {
     }
     // Underwater rocks and sparse seagrass visible through the shallow shelf.
     for (let i = 0; i < 85; i++) {
-      const a = hash(i, 1) * Math.PI * 2, r = 70 + hash(i, 3) * 23;
+      const a = hash(i, 1) * Math.PI * 2, r = 91 + hash(i, 3) * 27;
       const x = Math.cos(a) * r, z = Math.sin(a) * r;
       const rock = new T.Mesh(new T.IcosahedronGeometry(1, 1), this.materials.waterBed);
-      rock.position.set(x, -3.6 + hash(i, 5) * 1.3, z);
+      rock.position.set(x, -7.4 + hash(i, 5) * .7, z);
       rock.scale.set(1 + hash(i, 6) * 2.4, .45 + hash(i, 8), 1.2 + hash(i, 4) * 2);
       rock.rotation.y = a; this.add(rock, x, z);
     }
