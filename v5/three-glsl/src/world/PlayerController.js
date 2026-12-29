@@ -92,8 +92,7 @@ export class PlayerController {
     const belt = new T.Mesh(new T.TorusGeometry(.29, .035, 6, 16), leather); belt.rotation.x = Math.PI / 2; belt.position.y = 1.02; belt.scale.set(1, .78, 1); this.visual.add(belt);
     const buckle = new T.Mesh(new T.BoxGeometry(.11, .1, .035), metal); buckle.position.set(0, 1.02, .25); this.visual.add(buckle);
 
-    this.root.position.copy(this.position);
-    this.updateInteraction(); this.scene.add(this.root);
+    this.root.position.copy(this.position); this.scene.add(this.root);
   }
 
   bindInput() {
@@ -199,6 +198,33 @@ export class PlayerController {
     }
     return true;
   }
+  interact() {
+    if (!this.activeInteraction || !this.interactionMessage) return;
+    this.interactionMessage.textContent = this.activeInteraction.message;
+    this.messageUntil = performance.now() + 5200;
+    this.interactionHint?.classList.add("message-visible");
+  }
+
+  updateInteraction() {
+    let nearest = null, nearestDistance = Infinity;
+    for (const item of this.interactables) {
+      const distance = Math.hypot(this.position.x - item.x, this.position.z - item.z);
+      if (distance < item.radius && distance < nearestDistance) {
+        nearest = item;
+        nearestDistance = distance;
+      }
+    }
+    this.activeInteraction = nearest;
+    if (this.interactionHint) {
+      this.interactionHint.classList.toggle("available", !!nearest);
+      this.interactionHint.classList.toggle("message-visible", performance.now() < this.messageUntil);
+    }
+    if (this.interactionLabel) {
+      this.interactionLabel.textContent = nearest ? `NEARBY · ${nearest.label.toUpperCase()}` : " ";
+    }
+    if (this.interactionButton) this.interactionButton.disabled = !nearest;
+  }
+
   update(delta) {
     const T = this.T;
     const forwardInput = (this.keys.has("w") || this.keys.has("arrowup") ? 1 : 0) - (this.keys.has("s") || this.keys.has("arrowdown") ? 1 : 0) - this.joystick.y;
@@ -227,6 +253,7 @@ export class PlayerController {
       this.walkPhase += delta * (this.speed / 4.1) * 8.5;
     }
     this.root.position.copy(this.position);
+    this.updateInteraction();
     const swing = moving ? Math.sin(this.walkPhase) * .55 : 0;
     this.leftLeg.rotation.x = swing; this.rightLeg.rotation.x = -swing;
     this.leftArm.rotation.x = -swing * .72 - .08; this.rightArm.rotation.x = swing * .72 - .08;
