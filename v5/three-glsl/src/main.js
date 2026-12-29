@@ -143,7 +143,7 @@ function animate() {
   const delta = Math.min(clock.getDelta(), 1 / 30);
   elapsed += delta;
   frameCount += 1;
-  controls.update();
+  player.update(delta);
   world.update(delta, camera);
   water.update(delta, camera);
 
