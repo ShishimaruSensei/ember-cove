@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import causticsFragmentShader from "../shaders/caustics.frag.glsl?raw";
 
 const clamp = THREE.MathUtils.clamp;
 const smooth = THREE.MathUtils.smoothstep;
@@ -435,7 +436,7 @@ export class CellWorld {
 
   buildWaterDetails() {
     const T = this.THREE;
-    // Shore foam is a broken, irregular ring rather than a perfect outline.
+    // Moving underwater caustics: a refracted light network fades with water depth.\n    const causticsMaterial = new T.ShaderMaterial({\n      uniforms: { uTime: { value: 0 } },\n      vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",\n      fragmentShader: causticsFragmentShader, transparent: true, depthWrite: false,\n      blending: T.AdditiveBlending, side: T.DoubleSide\n    });\n    const caustics = new T.Mesh(new T.PlaneGeometry(220, 220, 1, 1), causticsMaterial);\n    caustics.rotation.x = -Math.PI / 2; caustics.position.y = -4.86;\n    caustics.name = "Animated underwater caustics · depth attenuated";\n    this.add(caustics, 0, 0); this.causticsMaterial = causticsMaterial;\n\n    // Shore foam is a broken, irregular ring rather than a perfect outline.
     const foamMat = new T.MeshBasicMaterial({ color: "#c4d6c8", transparent: true, opacity: .34, side: T.DoubleSide });
     for (let i = 0; i < 110; i++) {
       const a = i / 110 * Math.PI * 2, r = 62 + hash(i, 2) * 3;
@@ -486,7 +487,7 @@ export class CellWorld {
     for (const cell of this.cells.values()) {
       const x = (cell.x + .5) * this.cellSize, z = (cell.z + .5) * this.cellSize;
       const dist = Math.hypot(cx - x, cz - z);
-      const sphere = new T.Sphere(new T.Vector3(x, 4, z), 49);
+      const sphere = new T.Sphere(new T.Vector3(x, 4, z), cell.x === 0 && cell.z === 0 ? 112 : 58);
       cell.group.visible = dist < 245 && (dist < 85 || frustum.intersectsSphere(sphere));
     }
     for (const c of this.characters) {
@@ -499,6 +500,6 @@ export class CellWorld {
         c.limbs[1].upper.rotation.z = .16 + Math.sin(t * .7 + 1.4) * .035;
       }
     }
-    if (this.dust) this.dust.rotation.y = this.clock * .006;
+    if (this.dust) this.dust.rotation.y = this.clock * .006;\n    if (this.causticsMaterial) this.causticsMaterial.uniforms.uTime.value = this.clock;
   }
 }
