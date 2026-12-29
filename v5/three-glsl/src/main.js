@@ -194,6 +194,8 @@ window.addEventListener("beforeunload", () => {
   window.removeEventListener("resize", resize);
   renderer.domElement.removeEventListener("pointerdown", createWave);
   water.dispose();
+  world.dispose();
+  environmentMap.dispose();
   controls.dispose();
   renderer.dispose();
 });
