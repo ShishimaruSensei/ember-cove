@@ -247,7 +247,9 @@ export class CellWorld {
     this.cylinder(lighthouse, "Lantern roof eave", 3.5, 3.9, .35, [0, 27.2, 0], this.materials.woodDark, 12);
     const roof = new T.Mesh(new T.ConeGeometry(3.8, 3.6, 12), this.materials.roof);
     roof.position.y = 29.1; roof.castShadow = true; lighthouse.add(roof);
-    const beacon = new T.PointLight("#f4c88a", 38, 110, 2); beacon.position.set(0, 25.4, 0); lighthouse.add(beacon);
+    const beaconCore = new T.Mesh(new T.SphereGeometry(.42, 12, 10), new T.MeshStandardMaterial({ color: "#ffd6a0", emissive: "#ffb15f", emissiveIntensity: 2.8, roughness: .24 }));
+    beaconCore.position.set(0, 25.4, 0); lighthouse.add(beaconCore);
+    const beacon = new T.PointLight("#f4c88a", 38, 110, 2); beacon.position.set(0, 25.4, 0); lighthouse.add(beacon); this.beaconLight = beacon; this.beaconCore = beaconCore;
     lighthouse.position.set(lx, ly, lz); lighthouse.rotation.y = .18;
     this.add(lighthouse, lx, lz);
 
@@ -605,6 +607,11 @@ export class CellWorld {
       const dist = Math.hypot(cx - x, cz - z);
       const sphere = new T.Sphere(new T.Vector3(x, 4, z), cell.x === 0 && cell.z === 0 ? 112 : 58);
       cell.group.visible = dist < 245 && (dist < 85 || frustum.intersectsSphere(sphere));
+    }
+    if (this.beaconLight) {
+      const night = .5 + .5 * Math.sin(this.clock * .018 - .55);
+      this.beaconLight.intensity = 22 + night * 28;
+      this.beaconCore.material.emissiveIntensity = 1.4 + night * 2.4;
     }
     if (this.fireFlame) {
       const flicker = 1 + Math.sin(this.clock * 13) * .11 + Math.sin(this.clock * 21) * .06;
