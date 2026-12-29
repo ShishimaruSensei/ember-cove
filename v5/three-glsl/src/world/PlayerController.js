@@ -157,7 +157,11 @@ export class PlayerController {
     const islet = WORLD_MAP.landmarks.lighthouseIslet;
     const onIslet = Math.hypot(x - islet.x, z - islet.z) < 13.5;
     const progress = this.isletRampProgress(x, z);
-    if (onIslet && progress > -.8) {
+    const bridge = WORLD_MAP.landmarks.lighthouseBridge;
+    const entryX = bridge.x + Math.sin(bridge.yaw) * bridge.length * .5;
+    const entryZ = bridge.z + Math.cos(bridge.yaw) * bridge.length * .5;
+    const lateral = Math.abs((x - entryX) * Math.cos(bridge.yaw) - (z - entryZ) * Math.sin(bridge.yaw));
+    if (onIslet && progress > -.8 && progress < 7 && lateral < 3.3) {
       const step = clamp(Math.ceil(Math.max(0, progress) / 1.02), 0, 6);
       return .35 + step * .42;
     }
