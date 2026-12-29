@@ -358,7 +358,7 @@ export class CellWorld {
     const flame = new T.Mesh(new T.ConeGeometry(.55, 2.2, 7), flameMat); flame.position.y = 1.45; camp.add(flame);
     const ember = new T.Mesh(new T.SphereGeometry(.5, 10, 8), new T.MeshBasicMaterial({ color: "#ffce73" }));
     ember.scale.set(1.1, .24, 1.1); ember.position.y = .55; camp.add(ember);
-    const fire = new T.PointLight("#ff9b55", 17, 24, 2); fire.position.y = 2.2; camp.add(fire);
+    const fire = new T.PointLight("#ff9b55", 17, 24, 2); fire.position.y = 2.2; camp.add(fire);\n    this.fireFlame = flame; this.fireLight = fire; this.fireEmber = ember;
     camp.position.set(-7, terrainHeight(-7, 26), 26); this.add(camp, -7, 26);
 
     // Bedroll, stacked supplies, drying rack and rain-caught canvas.
@@ -406,6 +406,98 @@ export class CellWorld {
       this.characters.push({ person, torso, head, limbs, phase: hash(x, z) * 6.28, pose });
     };
     makePerson(-4.5, 19, "sit"); makePerson(-19, 25, "stand");
+  }
+
+  buildWildlife() {
+    const T = this.THREE;
+    this.lizards = [];
+    const skin = new T.MeshStandardMaterial({ color: "#65715a", roughness: .96 });
+    const belly = new T.MeshStandardMaterial({ color: "#b2a17d", roughness: 1 });
+    const scales = new T.MeshStandardMaterial({ color: "#3e5144", roughness: .88 });
+    const eye = new T.MeshStandardMaterial({ color: "#d5ad57", roughness: .28, metalness: .12 });
+    const makeLizard = (x, z, yaw) => {
+      const animal = new T.Group(); animal.name = "Island monitor lizard · quadruped crawler";
+      const body = new T.Mesh(new T.SphereGeometry(1, 18, 12), skin);
+      body.scale.set(1.35, .42, .58); body.position.y = .63; animal.add(body);
+      const underside = new T.Mesh(new T.SphereGeometry(1, 14, 10), belly);
+      underside.scale.set(1.12, .2, .48); underside.position.set(.08, .43, .02); animal.add(underside);
+      const neck = new T.Mesh(new T.CapsuleGeometry(.25, .55, 5, 9), skin);
+      neck.position.set(1.05, .67, 0); neck.rotation.z = -Math.PI / 2.8; animal.add(neck);
+      const head = new T.Mesh(new T.SphereGeometry(.34, 16, 12), skin);
+      head.scale.set(1.25, .72, .82); head.position.set(1.55, .77, 0); animal.add(head);
+      const jaw = new T.Mesh(new T.SphereGeometry(.23, 12, 8), belly);
+      jaw.scale.set(1.2, .34, .7); jaw.position.set(1.7, .58, 0); animal.add(jaw);
+      for (const side of [-1, 1]) {
+        const socket = new T.Mesh(new T.SphereGeometry(.105, 10, 8), scales);
+        socket.position.set(1.55, .91, side * .25); animal.add(socket);
+        const iris = new T.Mesh(new T.SphereGeometry(.062, 10, 8), eye);
+        iris.position.set(1.59, .92, side * .315); animal.add(iris);
+        const pupil = new T.Mesh(new T.SphereGeometry(.025, 8, 6), this.materials.woodDark);
+        pupil.position.set(1.61, .92, side * .36); animal.add(pupil);
+      }
+      const tailCurve = new T.CatmullRomCurve3([
+        new T.Vector3(-.95, .58, 0), new T.Vector3(-1.8, .49, .06),
+        new T.Vector3(-2.8, .37, .25), new T.Vector3(-3.8, .22, .42)
+      ]);
+      const tail = new T.Mesh(new T.TubeGeometry(tailCurve, 28, .18, 8, false), skin);
+      animal.add(tail);
+      const legs = [];
+      for (const side of [-1, 1]) for (const fore of [true, false]) {
+        const x0 = fore ? .72 : -.78;
+        const upper = new T.Mesh(new T.CapsuleGeometry(.13, .32, 4, 7), skin);
+        upper.position.set(x0, .39, side * .38); upper.rotation.z = fore ? -.25 : .22; animal.add(upper);
+        const foot = new T.Mesh(new T.CapsuleGeometry(.095, .22, 4, 7), skin);
+        foot.position.set(x0 + (fore ? .08 : -.06), .13, side * .42); foot.rotation.z = -.12; animal.add(foot);
+        for (let toe = 0; toe < 3; toe++) {
+          const claw = new T.Mesh(new T.ConeGeometry(.035, .16, 5), belly);
+          claw.position.set(x0 + (fore ? .22 : -.18), .085, side * .42 + (toe - 1) * .09);
+          claw.rotation.z = -Math.PI / 2; animal.add(claw);
+        }
+        legs.push({ upper, foot, phase: (fore ? 0 : Math.PI) + (side > 0 ? Math.PI : 0) });
+      }
+      // Small dorsal scutes catch grazing light and break the smooth silhouette.
+      for (let i = 0; i < 13; i++) {
+        const scute = new T.Mesh(new T.ConeGeometry(.085, .19, 5), scales);
+        scute.position.set(.75 - i * .14, .99 - i * .035, 0); scute.rotation.z = Math.PI; animal.add(scute);
+      }
+      animal.position.set(x, terrainHeight(x, z), z); animal.rotation.y = yaw;
+      animal.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      this.add(animal, x, z);
+      this.lizards.push({ animal, head, legs, phase: hash(x, z) * 6.28, base: new T.Vector3(x, terrainHeight(x, z), z) });
+    };
+    makeLizard(-33, 31, -.45);
+    makeLizard(24, 39, 2.2);
+
+    // A coiled jungle snake, with an anatomically tapered body, dorsal scale plates and alert head.
+    const snake = new T.Group(); snake.name = "Jungle snake · coiled reactive wildlife";
+    const points = [];
+    for (let i = 0; i <= 70; i++) {
+      const t = i / 70, a = t * Math.PI * 4.8;
+      const radius = .28 + t * 1.35;
+      points.push(new T.Vector3(Math.cos(a) * radius, .12 + Math.sin(t * Math.PI) * .12, Math.sin(a) * radius));
+    }
+    const curve = new T.CatmullRomCurve3(points);
+    const body = new T.Mesh(new T.TubeGeometry(curve, 180, .16, 9, false), scales);
+    snake.add(body);
+    const head = new T.Mesh(new T.SphereGeometry(.24, 14, 10), skin);
+    head.scale.set(1.25, .68, .78); head.position.set(1.65, .24, 0); snake.add(head);
+    const jaw = new T.Mesh(new T.SphereGeometry(.15, 12, 8), belly);
+    jaw.scale.set(1.2, .35, .72); jaw.position.set(1.72, .11, 0); snake.add(jaw);
+    for (const side of [-1, 1]) {
+      const eye = new T.Mesh(new T.SphereGeometry(.055, 10, 8), new T.MeshStandardMaterial({ color: "#d4bd69", roughness: .3 }));
+      eye.position.set(1.72, .36, side * .16); snake.add(eye);
+      const pupil = new T.Mesh(new T.SphereGeometry(.024, 8, 6), this.materials.woodDark);
+      pupil.position.set(1.76, .37, side * .2); snake.add(pupil);
+    }
+    for (let i = 0; i < 24; i++) {
+      const t = .08 + i / 25 * .86, a = t * Math.PI * 4.8, r = .28 + t * 1.35;
+      const plate = new T.Mesh(new T.SphereGeometry(.07, 7, 5), skin);
+      plate.scale.set(1.4, .42, .8); plate.position.set(Math.cos(a) * r, .265, Math.sin(a) * r);
+      snake.add(plate);
+    }
+    snake.position.set(-27, terrainHeight(-27, 45), 45); snake.rotation.y = -.35;
+    snake.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    this.add(snake, -27, 45); this.snake = { group: snake, head, baseY: terrainHeight(-27, 45) };
   }
 
   buildWreck() {
@@ -490,7 +582,7 @@ export class CellWorld {
       const sphere = new T.Sphere(new T.Vector3(x, 4, z), cell.x === 0 && cell.z === 0 ? 112 : 58);
       cell.group.visible = dist < 245 && (dist < 85 || frustum.intersectsSphere(sphere));
     }
-    for (const c of this.characters) {
+    if (this.fireFlame) {\n      const flicker = 1 + Math.sin(this.clock * 13) * .11 + Math.sin(this.clock * 21) * .06;\n      this.fireFlame.scale.set(flicker, .85 + flicker * .2, flicker);\n      this.fireLight.intensity = 14 + Math.sin(this.clock * 17) * 2.5;\n      this.fireEmber.material.opacity = .82 + Math.sin(this.clock * 8) * .12;\n    }\n    for (const lizard of this.lizards || []) {\n      const t = this.clock * .85 + lizard.phase;\n      lizard.head.rotation.y = Math.sin(t * .43) * .18;\n      lizard.animal.position.y = lizard.base.y + Math.sin(t * 1.7) * .018;\n      for (const leg of lizard.legs) {\n        const stride = Math.sin(t * 2.2 + leg.phase);\n        leg.upper.rotation.z = stride * .18;\n        leg.foot.rotation.z = -.12 - stride * .12;\n      }\n    }\n    if (this.snake) {\n      this.snake.head.rotation.y = Math.sin(this.clock * .48) * .16;\n      this.snake.head.position.y = .24 + Math.sin(this.clock * 1.1) * .045;\n    }\n    for (const c of this.characters) {
       const t = this.clock + c.phase;
       c.torso.position.y = (c.pose === "sit" ? 1.28 : 1.45) + Math.sin(t * 1.45) * .018;
       c.head.rotation.y = Math.sin(t * .31) * .12;
