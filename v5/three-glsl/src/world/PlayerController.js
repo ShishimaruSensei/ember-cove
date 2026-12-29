@@ -19,14 +19,18 @@ export class PlayerController {
     this.yaw = -Math.PI / 3; this.pitch = .19;
     this.speed = 0; this.grounded = true; this.walkPhase = 0;
     this.keys = new Set(); this.joystick = { x: 0, y: 0 };
-    this.inBunker = false; this.returnPosition = new THREE.Vector3(104, 0, -9);
+    this.inBunker = false; this.inCave = false; this.returnPosition = new THREE.Vector3(104, 0, -9); this.caveReturnPosition = new THREE.Vector3(13, 0, 54);
     this.interactables = [
       { x: -38, z: -8, radius: 9, label: "Aircraft wreck", message: "The aircraft has been torn open by the surf. A trail of disturbed earth leads away from the broken fuselage." },
       { x: -15, z: 18, radius: 9, label: "Survivor lodge", message: "Someone has been living here. The repairs are recent, but the tools and supplies have been carefully put away." },
       { x: -7, z: 26, radius: 5, label: "Campfire", message: "The embers are still warm. Whoever made this camp cannot be far away." },
       { x: 103, z: -9, radius: 5.2, label: "Lighthouse threshold", message: "Behind the keeper’s iron-bound entry, a stair descends below the rock. The door has been left open.", action: "enter-bunker" },
       { x: 140, z: -10.2, radius: 3.1, label: "Return to lighthouse", message: "Salt air and the beacon are waiting above.", action: "leave-bunker" },
-      { x: 140, z: -18, radius: 3.2, label: "Sealed lower bulkhead", message: "A heavy lower hatch is sealed from this side. Old warning marks have been scratched into the plate. Whatever lies below was deliberately shut away." }
+      { x: 140, z: -18, radius: 3.2, label: "Sealed lower bulkhead", message: "A heavy lower hatch is sealed from this side. Old warning marks have been scratched into the plate. Whatever lies below was deliberately shut away." },
+      { x: 13, z: 48, radius: 5.2, label: "Ancient cave entrance", message: "The broken sanctuary stones frame a dark passage beneath the jungle. Cold air moves out of the rock, carrying the smell of wet stone.", action: "enter-cave" },
+      { x: 150, z: 66, radius: 3.1, label: "Return to jungle ruins", message: "You climb back toward the broken sanctuary and the jungle canopy.", action: "leave-cave" },
+      { x: 152, z: 59, radius: 3.4, label: "Cavern serpent", message: "A thick serpent lifts its head from the shrine stones. Its tongue tastes the air. It is guarding the tablet, not fleeing from you." },
+      { x: 150, z: 54.5, radius: 3.2, label: "Ancient serpent tablet", message: "The tablet depicts a serpent wrapped around a mountain spring. Beneath it, a sequence of carved marks points toward water flowing under the stone." }
     ];
     this.activeInteraction = null; this.messageUntil = 0;
     this.interactionHint = document.querySelector("#interaction-hint");
@@ -172,6 +176,7 @@ export class PlayerController {
   }
 
   groundAt(x, z) {
+    if (this.inCave && x > 139 && x < 161 && z > 50 && z < 70) return 0;
     if (this.inBunker && x > 132.5 && x < 147.5 && z > -20.5 && z < -9.5) return 0;
     const islet = WORLD_MAP.landmarks.lighthouseIslet;
     const ix = (x - islet.x) / 13, iz = (z - islet.z) / 11;
@@ -192,6 +197,13 @@ export class PlayerController {
   }
 
   canOccupy(x, z) {
+    if (this.inCave) {
+      const localX = x - 150, localZ = z - 60;
+      if (localX < -8.7 || localX > 8.7 || localZ < -6.6 || localZ > 6.8) return false;
+      if (Math.hypot(localX - 1.8, localZ + .6) < 1.7) return false;
+      if (Math.hypot(localX, localZ + 4.2) < 2.4) return false;
+      return true;
+    }
     if (this.inBunker) {
       const localX = x - 140, localZ = z + 15;
       if (localX < -7.05 || localX > 7.05 || localZ < -5.15 || localZ > 5.15) return false;
@@ -219,7 +231,18 @@ export class PlayerController {
     if (!this.activeInteraction || !this.interactionMessage) return;
     const action = this.activeInteraction.action;
     const message = this.activeInteraction.message;
-    if (action === "enter-bunker") {
+    if (action === "enter-cave") {
+      this.caveReturnPosition.set(13, this.groundAt(13, 54), 54);
+      this.inCave = true;
+      this.position.set(150, 0, 66);
+      this.root.position.copy(this.position);
+      this.yaw = 0;
+    } else if (action === "leave-cave") {
+      this.inCave = false;
+      this.position.copy(this.caveReturnPosition);
+      this.root.position.copy(this.position);
+      this.yaw = Math.PI;
+    } else if (action === "enter-bunker") {
       this.returnPosition.set(104, this.groundAt(104, -9), -9);
       this.inBunker = true;
       this.position.set(140, 0, -15);
