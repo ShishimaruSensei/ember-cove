@@ -19,6 +19,17 @@ export class PlayerController {
     this.yaw = Math.PI * .78; this.pitch = .19;
     this.speed = 0; this.grounded = true; this.walkPhase = 0;
     this.keys = new Set(); this.joystick = { x: 0, y: 0 };
+    this.interactables = [
+      { x: -38, z: -8, radius: 9, label: "Aircraft wreck", message: "The aircraft has been torn open by the surf. A trail of disturbed earth leads away from the broken fuselage." },
+      { x: -15, z: 18, radius: 9, label: "Survivor lodge", message: "Someone has been living here. The repairs are recent, but the tools and supplies have been carefully put away." },
+      { x: -7, z: 26, radius: 5, label: "Campfire", message: "The embers are still warm. Whoever made this camp cannot be far away." },
+      { x: 97, z: -15, radius: 9, label: "Lighthouse", message: "The beacon is alive again. Its light sweeps across the water and catches something moving beyond the reef." }
+    ];
+    this.activeInteraction = null; this.messageUntil = 0;
+    this.interactionHint = document.querySelector("#interaction-hint");
+    this.interactionLabel = document.querySelector("#interaction-label");
+    this.interactionMessage = document.querySelector("#interaction-message");
+    this.interactionButton = document.querySelector("#interact-button");
     this.obstacles = [
       { x: -15, z: 18, radius: 7.1 },
       { x: -38, z: -8, radius: 6.2 },
@@ -81,7 +92,8 @@ export class PlayerController {
     const belt = new T.Mesh(new T.TorusGeometry(.29, .035, 6, 16), leather); belt.rotation.x = Math.PI / 2; belt.position.y = 1.02; belt.scale.set(1, .78, 1); this.visual.add(belt);
     const buckle = new T.Mesh(new T.BoxGeometry(.11, .1, .035), metal); buckle.position.set(0, 1.02, .25); this.visual.add(buckle);
 
-    this.root.position.copy(this.position); this.scene.add(this.root);
+    this.root.position.copy(this.position);
+    this.updateInteraction(); this.scene.add(this.root);
   }
 
   bindInput() {
@@ -89,6 +101,7 @@ export class PlayerController {
       const key = event.key.toLowerCase();
       if (["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"," "].includes(key)) event.preventDefault();
       this.keys.add(key);
+      if (key === "e") this.interact();
     };
     this.onKeyUp = event => this.keys.delete(event.key.toLowerCase());
     this.onBlur = () => this.keys.clear();
@@ -112,6 +125,8 @@ export class PlayerController {
     this.dom.addEventListener("pointerup", this.onPointerUp);
     this.dom.addEventListener("pointercancel", this.onPointerUp);
 
+    this.onInteractClick = () => this.interact();
+    this.interactionButton?.addEventListener("click", this.onInteractClick);
     this.pad = document.querySelector("#move-pad");
     this.knob = document.querySelector("#move-knob");
     if (this.pad && this.knob) {
@@ -235,6 +250,7 @@ export class PlayerController {
     this.dom.removeEventListener("pointermove", this.onPointerMove);
     this.dom.removeEventListener("pointerup", this.onPointerUp);
     this.dom.removeEventListener("pointercancel", this.onPointerUp);
+    this.interactionButton?.removeEventListener("click", this.onInteractClick);
     if (this.pad) {
       this.pad.removeEventListener("pointerdown", this.onPadDown);
       this.pad.removeEventListener("pointermove", this.onPadMove);
