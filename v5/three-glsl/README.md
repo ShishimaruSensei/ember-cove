@@ -4,7 +4,7 @@ A separate V5 environment implementation built with Three.js r188, Vite and GLSL
 
 ## Implemented in the current scene
 
-- A 180m heightfield island with layered hills, a volcanic ridge, a sloping submerged shelf, exposed coastal rock and a separate lighthouse islet.
+- A 180m heightfield island with layered hills, a volcanic ridge, a sloping submerged shelf, exposed coastal rock, a contoured dry-to-wet sand shelf and a separate lighthouse islet.
 - A lighthouse with tapered masonry shaft, stone belt courses, buttresses, inset windows, lantern glazing, iron mullions, roof and a beacon light.
 - A timber-and-lime-plaster survivor lodge with a raised stone plinth, structural corner posts, recessed windows, shutters, lintels, sill stones, door hardware, pitched roof, rafters and chimney.
 - A separate keeper's store and a long timber causeway with individual deck planks, posts and rails connecting the mainland shore to the lighthouse islet.
@@ -12,8 +12,8 @@ A separate V5 environment implementation built with Three.js r188, Vite and GLSL
 - Dense instanced canopy, trunks and understory foliage; exposed rock formations, mangrove roots, shoreline foam and submerged rock.
 - A lived-in survivor camp with fire ring, split logs, ember bed, animated flame/light, bedroll, supplies and drying rack.
 - Two breathing survivors with idle pose variation, two articulated monitor lizards and a coiled jungle snake with subtle head movement.
-- A procedural PBR material set with noisy weathered plaster, stone and roof surfaces; no external asset downloads.
-- A 64m spatial cell grouping system with camera-frustum and distance visibility culling.
+- A procedural PBR material set with noisy weathered plaster, stone, roof and sand surfaces; generated bump maps and bevelled hard-surface kit components; no external asset downloads.
+- An authored world map with named landmark coordinates and regions, 64m spatial cell grouping, camera-frustum/distance visibility culling, and live visible-cell/draw-call/triangle diagnostics.
 - Procedural equirectangular environment lighting, a spherical-harmonic irradiance probe, directional shadows, atmospheric fog, pollen/mist particles and restrained light-shaft cards.
 - A 256 × 256 GPU height/velocity water field using ping-pong half-float render targets, GLSL wave propagation, pointer impulses, displaced geometry, Fresnel/specular response and turbulence foam.
 - World-space shallow-to-deep water colour absorption and animated Voronoi caustics on the submerged shelf.
