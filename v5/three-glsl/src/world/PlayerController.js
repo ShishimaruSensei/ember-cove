@@ -172,6 +172,7 @@ export class PlayerController {
   }
 
   groundAt(x, z) {
+    if (this.inBunker && x > 132.5 && x < 147.5 && z > -20.5 && z < -9.5) return 0;
     const islet = WORLD_MAP.landmarks.lighthouseIslet;
     const ix = (x - islet.x) / 13, iz = (z - islet.z) / 11;
     const isletMetric = ix * ix + iz * iz;
@@ -191,6 +192,12 @@ export class PlayerController {
   }
 
   canOccupy(x, z) {
+    if (this.inBunker) {
+      const localX = x - 140, localZ = z + 15;
+      if (localX < -7.05 || localX > 7.05 || localZ < -5.15 || localZ > 5.15) return false;
+      if (localZ > 5.0 && Math.abs(localX) > 3.05) return false;
+      return true;
+    }
     const radius = Math.hypot(x, z);
     const islet = WORLD_MAP.landmarks.lighthouseIslet;
     const ix = (x - islet.x) / 13, iz = (z - islet.z) / 11;
@@ -204,7 +211,21 @@ export class PlayerController {
   }
   interact() {
     if (!this.activeInteraction || !this.interactionMessage) return;
-    this.interactionMessage.textContent = this.activeInteraction.message;
+    const action = this.activeInteraction.action;
+    const message = this.activeInteraction.message;
+    if (action === "enter-bunker") {
+      this.returnPosition.set(104, this.groundAt(104, -9), -9);
+      this.inBunker = true;
+      this.position.set(140, 0, -15);
+      this.root.position.copy(this.position);
+      this.yaw = 0;
+    } else if (action === "leave-bunker") {
+      this.inBunker = false;
+      this.position.copy(this.returnPosition);
+      this.root.position.copy(this.position);
+      this.yaw = Math.PI;
+    }
+    this.interactionMessage.textContent = message;
     this.messageUntil = performance.now() + 5200;
     this.interactionHint?.classList.add("message-visible");
   }
