@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#101b24" />
-    <title>Ember Cove V5 — Water Systems Lab</title>
+    <title>Ember Cove V5 — Island World</title>
   </head>
   <body>
     <main id="app">
@@ -13,33 +13,33 @@
         <div class="brand">
           <span class="brand-mark"></span>
           <div>
-            <p class="eyebrow">EMBER COVE · V5 RENDERING STUDY</p>
-            <h1>Ocean systems</h1>
+            <p class="eyebrow">EMBER COVE · V5 ISLAND EXPEDITION</p>
+            <h1>Island at the edge</h1>
           </div>
         </div>
-        <div class="status"><span class="status-dot"></span> REAL-TIME SIMULATION</div>
+        <div class="status"><span class="status-dot"></span> <span id="fps-value">LIVE WORLD</span></div>
       </header>
       <section class="hud panel">
-        <p class="eyebrow">FIELD TEST 01</p>
-        <h2>Interactive water</h2>
-        <p class="description">Click or tap the surface to send a wave through the water. Drag to orbit. Scroll to move closer.</p>
-        <label for="wave-strength">Impulse strength <output id="strength-value">0.75</output></label>
+        <p class="eyebrow">WORLD BUILD 01</p>
+        <h2>Ember Cove</h2>
+        <p class="description">A living island, rebuilt with layered terrain, weathered architecture, dense canopy and a responsive ocean. Drag to orbit. Scroll to explore.</p>
+        <label for="wave-strength">Water impulse <output id="strength-value">0.75</output></label>
         <input id="wave-strength" type="range" min="0.2" max="1.8" step="0.05" value="0.75" />
         <div class="readout">
-          <span>SIMULATION</span><strong>GPU · GLSL</strong>
+          <span>WORLD CELLS</span><strong>64m STREAMING GRID</strong>
         </div>
         <div class="readout">
-          <span>WAVE FIELD</span><strong>256 × 256</strong>
+          <span>WATER FIELD</span><strong>256² GPU STATE</strong>
         </div>
         <div class="readout">
-          <span>RENDERER</span><strong>THREE.JS r188</strong>
+          <span>SCENE SYSTEM</span><strong>THREE.JS + GLSL</strong>
         </div>
       </section>
       <footer class="hud hud-bottom">
-        <span>V5 / ENVIRONMENT SYSTEMS</span>
-        <span>NO EXTERNAL ASSETS · PROCEDURAL TEST SCENE</span>
+        <span>V5 / ISLAND WORLD</span>
+        <span>PROCEDURAL MATERIALS · AUTHORED GEOMETRY</span>
       </footer>
-      <div id="loading">INITIALISING WATER FIELD…</div>
+      <div id="loading">BUILDING ISLAND CELLS…</div>
     </main>
     <script type="module" src="/src/main.js"></script>
   </body>
