@@ -1,4 +1,4 @@
-name: Ember Cove V5 Water Lab
+name: Ember Cove V5 Island World
 
 on:
   push:
@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-water-lab:
+  build-island-world:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -29,5 +29,5 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install
-      - name: Build V5 water lab
+      - name: Build V5 island world
         run: npm run build
