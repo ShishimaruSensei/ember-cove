@@ -18,11 +18,13 @@ export class WaterSystem {
     this.pendingImpulse = null;
     this.time = 0;
 
+    const halfFloatLinear = renderer.extensions.has("OES_texture_half_float_linear");
+    const stateFilter = halfFloatLinear ? THREE.LinearFilter : THREE.NearestFilter;
     const targetOptions = {
       format: THREE.RGBAFormat,
       type: THREE.HalfFloatType,
-      minFilter: THREE.LinearFilter,
-      magFilter: THREE.LinearFilter,
+      minFilter: stateFilter,
+      magFilter: stateFilter,
       wrapS: THREE.ClampToEdgeWrapping,
       wrapT: THREE.ClampToEdgeWrapping,
       depthBuffer: false,
