@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import causticsFragmentShader from "../shaders/caustics.frag.glsl?raw";
 import { WORLD_MAP, resolveWorldRegion } from "./WorldMap.js";
 
@@ -26,6 +27,30 @@ const terrainHeight = (x, z) => {
   const peak = Math.max(0, 1 - Math.sqrt((x + 19) ** 2 + (z + 28) ** 2) / 34) ** 2 * 18;
   return (1.5 + hills + ridge + peak) * edge - 7.5 * (1 - edge);
 };
+
+function makeHeightTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 512;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#808080"; ctx.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 24000; i++) {
+    const value = 82 + Math.random() * 92;
+    ctx.fillStyle = `rgb(${value},${value},${value})`;
+    const x = Math.random() * 512, y = Math.random() * 512;
+    const size = .5 + Math.random() * 3.5;
+    ctx.fillRect(x, y, size, size);
+  }
+  for (let i = 0; i < 150; i++) {
+    ctx.strokeStyle = "rgba(35,38,34,.22)"; ctx.lineWidth = .5 + Math.random() * 1.4;
+    ctx.beginPath(); const x = Math.random() * 512, y = Math.random() * 512;
+    ctx.moveTo(x, y); ctx.lineTo(x + Math.random() * 26 - 13, y + 8 + Math.random() * 32); ctx.stroke();
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.colorSpace = THREE.NoColorSpace;
+  texture.anisotropy = 4;
+  return texture;
+}
 
 function makeCanvasTexture(THREE, kind) {
   const canvas = document.createElement("canvas");
@@ -76,6 +101,9 @@ export class CellWorld {
     const plasterMap = makeCanvasTexture(T, "plaster"); plasterMap.repeat.set(2, 2);
     const stoneMap = makeCanvasTexture(T, "stone"); stoneMap.repeat.set(3, 3);
     const roofMap = makeCanvasTexture(T, "roof"); roofMap.repeat.set(2, 2);
+    const plasterHeight = makeHeightTexture(); plasterHeight.repeat.set(2, 2);
+    const stoneHeight = makeHeightTexture(); stoneHeight.repeat.set(3, 3);
+    const roofHeight = makeHeightTexture(); roofHeight.repeat.set(2, 2);
     return {
       ground: new T.MeshStandardMaterial({ map: groundMap, color: "#a0a18a", roughness: 1 }),
       grass: new T.MeshStandardMaterial({ color: "#52664a", roughness: 1 }),
@@ -83,9 +111,9 @@ export class CellWorld {
       leaf: new T.MeshStandardMaterial({ color: "#365844", roughness: .94 }),
       leafLight: new T.MeshStandardMaterial({ color: "#637653", roughness: .9 }),
       bark: new T.MeshStandardMaterial({ color: "#554537", roughness: 1 }),
-      plaster: new T.MeshStandardMaterial({ map: plasterMap, color: "#d4c4a1", roughness: .93 }),
-      stone: new T.MeshStandardMaterial({ map: stoneMap, color: "#a0a092", roughness: 1 }),
-      roof: new T.MeshStandardMaterial({ map: roofMap, color: "#555a4e", roughness: .88 }),
+      plaster: new T.MeshStandardMaterial({ map: plasterMap, bumpMap: plasterHeight, bumpScale: .075, roughness: .93 }),
+      stone: new T.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneHeight, bumpScale: .14, roughness: 1 }),
+      roof: new T.MeshStandardMaterial({ map: roofMap, bumpMap: roofHeight, bumpScale: .045, roughness: .88 }),
       wood: new T.MeshStandardMaterial({ color: "#6a4c32", roughness: .9 }),
       woodDark: new T.MeshStandardMaterial({ color: "#392f26", roughness: .92 }),
       metal: new T.MeshStandardMaterial({ color: "#59645f", metalness: .72, roughness: .38 }),
