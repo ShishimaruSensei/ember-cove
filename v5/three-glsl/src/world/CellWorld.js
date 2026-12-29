@@ -60,7 +60,8 @@ function makeCanvasTexture(THREE, kind) {
     ground: ["#4e5843", "#697052", "#303d32", "#82785b"],
     plaster: ["#b9a88a", "#d0c1a2", "#8f806a", "#c7b596"],
     stone: ["#555b54", "#77776a", "#343b39", "#8a8372"],
-    roof: ["#343e3b", "#4b5149", "#252f30", "#626053"]
+    roof: ["#343e3b", "#4b5149", "#252f30", "#626053"],
+    sand: ["#a99875", "#c2b28d", "#85795f", "#d0c19a"]
   };
   const colors = palettes[kind];
   ctx.fillStyle = colors[0]; ctx.fillRect(0, 0, 512, 512);
@@ -101,11 +102,13 @@ export class CellWorld {
     const plasterMap = makeCanvasTexture(T, "plaster"); plasterMap.repeat.set(2, 2);
     const stoneMap = makeCanvasTexture(T, "stone"); stoneMap.repeat.set(3, 3);
     const roofMap = makeCanvasTexture(T, "roof"); roofMap.repeat.set(2, 2);
+    const sandMap = makeCanvasTexture(T, "sand"); sandMap.repeat.set(8, 8);
     const plasterHeight = makeHeightTexture(); plasterHeight.repeat.set(2, 2);
     const stoneHeight = makeHeightTexture(); stoneHeight.repeat.set(3, 3);
     const roofHeight = makeHeightTexture(); roofHeight.repeat.set(2, 2);
     return {
       ground: new T.MeshStandardMaterial({ map: groundMap, color: "#a0a18a", roughness: 1 }),
+      sand: new T.MeshStandardMaterial({ map: sandMap, color: "#ffffff", roughness: .97, side: T.DoubleSide }),
       grass: new T.MeshStandardMaterial({ color: "#52664a", roughness: 1 }),
       darkGrass: new T.MeshStandardMaterial({ color: "#344b3b", roughness: 1 }),
       leaf: new T.MeshStandardMaterial({ color: "#365844", roughness: .94 }),
