@@ -1,0 +1,226 @@
+import * as THREE from "three";
+import { sampleTerrainHeight } from "./CellWorld.js";
+import { WORLD_MAP } from "./WorldMap.js";
+
+const clamp = THREE.MathUtils.clamp;
+const lerp = THREE.MathUtils.lerp;
+
+function capsule(T, radius, length, material) {
+  const mesh = new T.Mesh(new T.CapsuleGeometry(radius, length, 4, 8), material);
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  return mesh;
+}
+
+export class PlayerController {
+  constructor(THREE, scene, camera, domElement) {
+    this.T = THREE; this.scene = scene; this.camera = camera; this.dom = domElement;
+    this.position = new THREE.Vector3(-22, sampleTerrainHeight(-22, 22), 22);
+    this.velocity = new THREE.Vector3();
+    this.yaw = Math.PI * .78; this.pitch = .19;
+    this.speed = 0; this.grounded = true; this.walkPhase = 0;
+    this.keys = new Set(); this.joystick = { x: 0, y: 0 };
+    this.drag = null; this.enabled = true;
+    this.buildCharacter();
+    this.bindInput();
+    this.camera.position.set(this.position.x + 8, this.position.y + 6, this.position.z + 9);
+    this.camera.lookAt(this.position.x, this.position.y + 1.3, this.position.z);
+  }
+
+  buildCharacter() {
+    const T = this.T;
+    this.root = new T.Group(); this.root.name = "Player · island explorer";
+    this.visual = new T.Group(); this.root.add(this.visual);
+    const skin = new T.MeshStandardMaterial({ color: "#a97858", roughness: .84 });
+    const shirt = new T.MeshStandardMaterial({ color: "#6a7869", roughness: .96 });
+    const trousers = new T.MeshStandardMaterial({ color: "#393f3b", roughness: .98 });
+    const leather = new T.MeshStandardMaterial({ color: "#4b3829", roughness: .9 });
+    const canvas = new T.MeshStandardMaterial({ color: "#8a785c", roughness: 1 });
+    const metal = new T.MeshStandardMaterial({ color: "#5e6258", metalness: .5, roughness: .55 });
+
+    const torso = new T.Mesh(new T.CapsuleGeometry(.34, .62, 6, 12), shirt);
+    torso.position.y = 1.22; torso.scale.set(1, 1.02, .72); torso.castShadow = true; this.visual.add(torso);
+    const neck = new T.Mesh(new T.CylinderGeometry(.105, .13, .19, 10), skin); neck.position.y = 1.77; this.visual.add(neck);
+    const head = new T.Mesh(new T.SphereGeometry(.245, 16, 12), skin); head.position.set(0, 1.99, .015); head.scale.set(.9, 1.12, .94); head.castShadow = true; this.visual.add(head);
+    const hair = new T.Mesh(new T.SphereGeometry(.25, 14, 10, 0, Math.PI * 2, 0, Math.PI * .58), new T.MeshStandardMaterial({ color: "#292722", roughness: 1 }));
+    hair.position.set(0, 2.08, -.015); hair.scale.set(1, .8, 1); this.visual.add(hair);
+    const nose = new T.Mesh(new T.ConeGeometry(.055, .12, 7), skin); nose.rotation.x = Math.PI / 2; nose.position.set(0, 1.98, .235); this.visual.add(nose);
+    for (const x of [-.095, .095]) {
+      const eye = new T.Mesh(new T.SphereGeometry(.025, 8, 6), new T.MeshStandardMaterial({ color: "#211e19" }));
+      eye.position.set(x, 2.015, .216); this.visual.add(eye);
+    }
+
+    this.leftArm = new T.Group(); this.leftArm.position.set(-.39, 1.52, 0); this.visual.add(this.leftArm);
+    this.rightArm = new T.Group(); this.rightArm.position.set(.39, 1.52, 0); this.visual.add(this.rightArm);
+    for (const arm of [this.leftArm, this.rightArm]) {
+      const upper = capsule(T, .105, .39, shirt); upper.position.y = -.27; arm.add(upper);
+      const fore = capsule(T, .085, .34, skin); fore.position.y = -.64; arm.add(fore);
+      const hand = new T.Mesh(new T.SphereGeometry(.09, 10, 8), skin); hand.position.y = -.86; arm.add(hand);
+    }
+
+    this.leftLeg = new T.Group(); this.leftLeg.position.set(-.18, .91, 0); this.visual.add(this.leftLeg);
+    this.rightLeg = new T.Group(); this.rightLeg.position.set(.18, .91, 0); this.visual.add(this.rightLeg);
+    for (const leg of [this.leftLeg, this.rightLeg]) {
+      const thigh = capsule(T, .14, .38, trousers); thigh.position.y = -.28; leg.add(thigh);
+      const shin = capsule(T, .105, .34, trousers); shin.position.y = -.64; leg.add(shin);
+      const boot = new T.Mesh(new T.BoxGeometry(.23, .16, .38), leather); boot.position.set(0, -.86, .075); boot.castShadow = true; leg.add(boot);
+      const sole = new T.Mesh(new T.BoxGeometry(.235, .045, .39), metal); sole.position.set(0, -.94, .08); leg.add(sole);
+    }
+
+    const pack = new T.Mesh(new T.BoxGeometry(.48, .58, .22), canvas); pack.position.set(0, 1.28, -.28); pack.castShadow = true; this.visual.add(pack);
+    for (const x of [-.2, .2]) {
+      const strap = new T.Mesh(new T.BoxGeometry(.07, .54, .07), leather); strap.position.set(x, 1.34, -.08); this.visual.add(strap);
+    }
+    const bedroll = new T.Mesh(new T.CylinderGeometry(.105, .105, .52, 10), leather); bedroll.rotation.z = Math.PI / 2; bedroll.position.set(0, 1.62, -.35); this.visual.add(bedroll);
+    const belt = new T.Mesh(new T.TorusGeometry(.29, .035, 6, 16), leather); belt.rotation.x = Math.PI / 2; belt.position.y = 1.02; belt.scale.set(1, .78, 1); this.visual.add(belt);
+    const buckle = new T.Mesh(new T.BoxGeometry(.11, .1, .035), metal); buckle.position.set(0, 1.02, .25); this.visual.add(buckle);
+
+    this.root.position.copy(this.position); this.scene.add(this.root);
+  }
+
+  bindInput() {
+    this.onKeyDown = event => {
+      const key = event.key.toLowerCase();
+      if (["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"," "].includes(key)) event.preventDefault();
+      this.keys.add(key);
+    };
+    this.onKeyUp = event => this.keys.delete(event.key.toLowerCase());
+    this.onBlur = () => this.keys.clear();
+    this.onPointerDown = event => {
+      if (event.target.closest(".touch-pad, .hud, button, input")) return;
+      this.drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      this.dom.setPointerCapture?.(event.pointerId);
+    };
+    this.onPointerMove = event => {
+      if (!this.drag || event.pointerId !== this.drag.id) return;
+      const dx = event.clientX - this.drag.x, dy = event.clientY - this.drag.y;
+      this.drag.x = event.clientX; this.drag.y = event.clientY;
+      this.yaw -= dx * .006; this.pitch = clamp(this.pitch + dy * .003, -.12, .55);
+    };
+    this.onPointerUp = () => { this.drag = null; };
+    window.addEventListener("keydown", this.onKeyDown);
+    window.addEventListener("keyup", this.onKeyUp);
+    window.addEventListener("blur", this.onBlur);
+    this.dom.addEventListener("pointerdown", this.onPointerDown);
+    this.dom.addEventListener("pointermove", this.onPointerMove);
+    this.dom.addEventListener("pointerup", this.onPointerUp);
+    this.dom.addEventListener("pointercancel", this.onPointerUp);
+
+    this.pad = document.querySelector("#move-pad");
+    this.knob = document.querySelector("#move-knob");
+    if (this.pad && this.knob) {
+      this.onPadDown = event => {
+        event.preventDefault(); this.pad.setPointerCapture(event.pointerId); this.updatePad(event);
+      };
+      this.onPadMove = event => { if (this.pad.hasPointerCapture(event.pointerId)) this.updatePad(event); };
+      this.onPadUp = event => { if (this.pad.hasPointerCapture(event.pointerId)) this.pad.releasePointerCapture(event.pointerId); this.joystick.x = this.joystick.y = 0; this.knob.style.transform = "translate(0,0)"; };
+      this.pad.addEventListener("pointerdown", this.onPadDown);
+      this.pad.addEventListener("pointermove", this.onPadMove);
+      this.pad.addEventListener("pointerup", this.onPadUp);
+      this.pad.addEventListener("pointercancel", this.onPadUp);
+    }
+  }
+
+  updatePad(event) {
+    const rect = this.pad.getBoundingClientRect();
+    const dx = event.clientX - (rect.left + rect.width / 2), dy = event.clientY - (rect.top + rect.height / 2);
+    const max = rect.width * .31, length = Math.hypot(dx, dy), scale = length > max ? max / length : 1;
+    const x = dx * scale, y = dy * scale;
+    this.joystick.x = x / max; this.joystick.y = y / max;
+    this.knob.style.transform = `translate(${x}px,${y}px)`;
+  }
+
+  bridgeDistance(x, z) {
+    const bridge = WORLD_MAP.landmarks.lighthouseBridge;
+    const half = bridge.length * .5;
+    const dx = Math.sin(bridge.yaw) * half, dz = Math.cos(bridge.yaw) * half;
+    const ax = bridge.x + dx, az = bridge.z + dz, bx = bridge.x - dx, bz = bridge.z - dz;
+    const vx = bx - ax, vz = bz - az;
+    const t = clamp(((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz), 0, 1);
+    return Math.hypot(x - (ax + vx * t), z - (az + vz * t));
+  }
+
+  groundAt(x, z) {
+    const bridge = WORLD_MAP.landmarks.lighthouseBridge;
+    const islet = WORLD_MAP.landmarks.lighthouseIslet;
+    if (this.bridgeDistance(x, z) < 3.2) return .35;
+    if (Math.hypot(x - islet.x, z - islet.z) < 13.5) return 2.85;
+    return sampleTerrainHeight(x, z);
+  }
+
+  canOccupy(x, z) {
+    const radius = Math.hypot(x, z);
+    const islet = WORLD_MAP.landmarks.lighthouseIslet;
+    const onIslet = Math.hypot(x - islet.x, z - islet.z) < 13.5;
+    const onBridge = this.bridgeDistance(x, z) < 3.2;
+    return (radius < 77 && !onIslet) || onBridge || onIslet;
+  }
+
+  update(delta) {
+    const T = this.T;
+    const forwardInput = (this.keys.has("w") || this.keys.has("arrowup") ? 1 : 0) - (this.keys.has("s") || this.keys.has("arrowdown") ? 1 : 0) - this.joystick.y;
+    const sideInput = (this.keys.has("d") || this.keys.has("arrowright") ? 1 : 0) - (this.keys.has("a") || this.keys.has("arrowleft") ? 1 : 0) + this.joystick.x;
+    const input = new T.Vector2(sideInput, forwardInput);
+    if (input.lengthSq() > 1) input.normalize();
+    const forward = new T.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
+    const right = new T.Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
+    const desired = forward.multiplyScalar(input.y).add(right.multiplyScalar(input.x));
+    const moving = desired.lengthSq() > .001;
+    const targetSpeed = moving ? 4.1 : 0;
+    this.speed = lerp(this.speed, targetSpeed, 1 - Math.exp(-9 * delta));
+    if (moving) {
+      desired.normalize();
+      const targetYaw = Math.atan2(-desired.x, -desired.z);
+      this.root.rotation.y = targetYaw;
+      const distance = this.speed * delta;
+      const nx = this.position.x + desired.x * distance, nz = this.position.z + desired.z * distance;
+      if (this.canOccupy(nx, nz)) {
+        const nextGround = this.groundAt(nx, nz);
+        if (nextGround - this.position.y < .75 && nextGround - this.position.y > -1.15) {
+          this.position.x = nx; this.position.z = nz;
+          this.position.y = lerp(this.position.y, nextGround, 1 - Math.exp(-18 * delta));
+        }
+      }
+      this.walkPhase += delta * (this.speed / 4.1) * 8.5;
+    }
+    this.root.position.copy(this.position);
+    const swing = moving ? Math.sin(this.walkPhase) * .55 : 0;
+    this.leftLeg.rotation.x = swing; this.rightLeg.rotation.x = -swing;
+    this.leftArm.rotation.x = -swing * .72 - .08; this.rightArm.rotation.x = swing * .72 - .08;
+    this.visual.position.y = moving ? Math.abs(Math.sin(this.walkPhase * 2)) * .035 : Math.sin(performance.now() * .0015) * .012;
+    this.visual.rotation.z = moving ? Math.sin(this.walkPhase) * .018 : 0;
+
+    const target = this.position.clone().add(new T.Vector3(0, 1.25, 0));
+    const distance = 6.6, horizontal = Math.cos(this.pitch) * distance, vertical = Math.sin(this.pitch) * distance + 2.15;
+    const desiredCamera = new T.Vector3(
+      this.position.x + Math.sin(this.yaw) * horizontal,
+      this.position.y + vertical,
+      this.position.z + Math.cos(this.yaw) * horizontal
+    );
+    this.camera.position.lerp(desiredCamera, 1 - Math.exp(-7 * delta));
+    this.camera.lookAt(target);
+  }
+
+  dispose() {
+    window.removeEventListener("keydown", this.onKeyDown);
+    window.removeEventListener("keyup", this.onKeyUp);
+    window.removeEventListener("blur", this.onBlur);
+    this.dom.removeEventListener("pointerdown", this.onPointerDown);
+    this.dom.removeEventListener("pointermove", this.onPointerMove);
+    this.dom.removeEventListener("pointerup", this.onPointerUp);
+    this.dom.removeEventListener("pointercancel", this.onPointerUp);
+    if (this.pad) {
+      this.pad.removeEventListener("pointerdown", this.onPadDown);
+      this.pad.removeEventListener("pointermove", this.onPadMove);
+      this.pad.removeEventListener("pointerup", this.onPadUp);
+      this.pad.removeEventListener("pointercancel", this.onPadUp);
+    }
+    this.scene.remove(this.root);
+    this.root.traverse(object => {
+      object.geometry?.dispose();
+      if (object.material) {
+        const list = Array.isArray(object.material) ? object.material : [object.material];
+        list.forEach(material => material.dispose());
+      }
+    });
+  }
+}
