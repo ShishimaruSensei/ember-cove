@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { WaterSystem } from "./water/WaterSystem.js";
 import { CellWorld } from "./world/CellWorld.js";
+import { WORLD_MAP } from "./world/WorldMap.js";
 import "./style.css";
 
 const viewport = document.querySelector("#viewport");
@@ -110,7 +111,18 @@ function createWave(event) {
   pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
   raycaster.setFromCamera(pointer, camera);
   const hit = raycaster.intersectObject(water.mesh, false)[0];
-  if (hit?.uv) water.addImpulseUv(hit.uv.x, hit.uv.y);
+  if (hit?.uv) {
+    const point = hit.point;
+    const radius = Math.hypot(point.x, point.z);
+    const islet = WORLD_MAP.landmarks.lighthouseIslet;
+    const isletDistance = Math.hypot(point.x - islet.x, point.z - islet.z);
+    const bridge = WORLD_MAP.landmarks.lighthouseBridge;
+    const a = new THREE.Vector2(65, 48), b = new THREE.Vector2(92, -10), p = new THREE.Vector2(point.x, point.z);
+    const ab = b.clone().sub(a);
+    const t = THREE.MathUtils.clamp(p.clone().sub(a).dot(ab) / ab.lengthSq(), 0, 1);
+    const bridgeDistance = p.distanceTo(a.addScaledVector(ab, t));
+    if (radius > 78 && isletDistance > 15 && bridgeDistance > 5) water.addImpulseUv(hit.uv.x, hit.uv.y);
+  }
 }
 renderer.domElement.addEventListener("pointerdown", createWave);
 
