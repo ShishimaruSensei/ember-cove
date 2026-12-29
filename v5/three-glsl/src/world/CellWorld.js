@@ -598,6 +598,7 @@ export class CellWorld {
     this.clock += delta;
     const T = this.THREE;
     // Frustum + distance based cell visibility. Near cells stay detailed; far cells are culled.
+    camera.updateMatrixWorld();
     const frustum = new T.Frustum();
     const matrix = new T.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     frustum.setFromProjectionMatrix(matrix);
