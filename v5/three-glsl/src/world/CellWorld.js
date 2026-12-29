@@ -285,7 +285,7 @@ export class CellWorld {
     this.box(shed, "Timber store walls", [7.3, 3.5, 5.3], [0, 2.5, 0], this.materials.wood);
     this.box(shed, "Store front dark opening", [2.3, 2.7, .15], [0, 2.2, 2.68], this.materials.woodDark);
     this.makeGableRoof(shed, 0, 4.25, 0, 8, 3.6, 1.8);
-    shed.position.set(86, 1.5, 0); shed.rotation.y = .2;
+    shed.position.set(86, 1.5, -10); shed.rotation.y = .2;
     this.add(shed, 44, -14);
 
     // A physically readable stone-and-timber bridge linking the mainland to the lighthouse rock.
@@ -367,7 +367,7 @@ export class CellWorld {
     }
     const flameMat = new T.MeshBasicMaterial({ color: "#ff9b45" });
     const flame = new T.Mesh(new T.ConeGeometry(.55, 2.2, 7), flameMat); flame.position.y = 1.45; camp.add(flame);
-    const ember = new T.Mesh(new T.SphereGeometry(.5, 10, 8), new T.MeshBasicMaterial({ color: "#ffce73" }));
+    const ember = new T.Mesh(new T.SphereGeometry(.5, 10, 8), new T.MeshBasicMaterial({ color: "#ffce73", transparent: true, opacity: .9 }));
     ember.scale.set(1.1, .24, 1.1); ember.position.y = .55; camp.add(ember);
     const fire = new T.PointLight("#ff9b55", 17, 24, 2); fire.position.y = 2.2; camp.add(fire);
     this.fireFlame = flame; this.fireLight = fire; this.fireEmber = ember;
@@ -548,7 +548,7 @@ export class CellWorld {
       blending: T.AdditiveBlending, side: T.DoubleSide
     });
     const caustics = new T.Mesh(new T.PlaneGeometry(220, 220, 1, 1), causticsMaterial);
-    caustics.rotation.x = -Math.PI / 2; caustics.position.y = -7.72;
+    caustics.rotation.x = -Math.PI / 2; caustics.position.y = -7.35;
     caustics.name = "Animated underwater caustics · depth attenuated";
     this.add(caustics, 0, 0); this.causticsMaterial = causticsMaterial;
 
