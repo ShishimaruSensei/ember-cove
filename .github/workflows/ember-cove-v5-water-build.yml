@@ -1,0 +1,33 @@
+name: Ember Cove V5 Water Lab
+
+on:
+  push:
+    branches:
+      - ember-cove-v5
+    paths:
+      - "v5/three-glsl/**"
+      - ".github/workflows/ember-cove-v5-water-build.yml"
+  pull_request:
+    branches:
+      - ember-cove-v5
+    paths:
+      - "v5/three-glsl/**"
+  workflow_dispatch:
+
+jobs:
+  build-water-lab:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: v5/three-glsl
+    steps:
+      - name: Check out V5
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install
+      - name: Build V5 water lab
+        run: npm run build
