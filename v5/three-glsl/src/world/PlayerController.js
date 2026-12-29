@@ -196,6 +196,12 @@ export class PlayerController {
       const localX = x - 140, localZ = z + 15;
       if (localX < -7.05 || localX > 7.05 || localZ < -5.15 || localZ > 5.15) return false;
       if (localZ > 5.0 && Math.abs(localX) > 3.05) return false;
+      const interiorProps = [
+        [-1.3, -1.8, 1.55], [-4.7, 1.9, 1.15],
+        [-6.45, -1.2, .78], [6.45, -1.2, .78],
+        [1.7, -3.7, .92]
+      ];
+      if (interiorProps.some(([px, pz, radius]) => Math.hypot(localX - px, localZ - pz) < radius)) return false;
       return true;
     }
     const radius = Math.hypot(x, z);
