@@ -19,11 +19,14 @@ export class PlayerController {
     this.yaw = -Math.PI / 3; this.pitch = .19;
     this.speed = 0; this.grounded = true; this.walkPhase = 0;
     this.keys = new Set(); this.joystick = { x: 0, y: 0 };
-    this.inBunker = false; this.returnPosition = new THREE.Vector3(104, 0, -9);\n    this.interactables = [
+    this.inBunker = false; this.returnPosition = new THREE.Vector3(104, 0, -9);
+    this.interactables = [
       { x: -38, z: -8, radius: 9, label: "Aircraft wreck", message: "The aircraft has been torn open by the surf. A trail of disturbed earth leads away from the broken fuselage." },
       { x: -15, z: 18, radius: 9, label: "Survivor lodge", message: "Someone has been living here. The repairs are recent, but the tools and supplies have been carefully put away." },
       { x: -7, z: 26, radius: 5, label: "Campfire", message: "The embers are still warm. Whoever made this camp cannot be far away." },
-      { x: 103, z: -9, radius: 5.2, label: "Lighthouse threshold", message: "Behind the keeper’s iron-bound entry, a stair descends below the rock. The door has been left open.", action: "enter-bunker" },\n      { x: 140, z: -10.2, radius: 3.1, label: "Return to lighthouse", message: "Salt air and the beacon are waiting above.", action: "leave-bunker" },\n      { x: 140, z: -18, radius: 3.2, label: "Sealed lower bulkhead", message: "A heavy lower hatch is sealed from this side. Old warning marks have been scratched into the plate. Whatever lies below was deliberately shut away." }
+      { x: 103, z: -9, radius: 5.2, label: "Lighthouse threshold", message: "Behind the keeper’s iron-bound entry, a stair descends below the rock. The door has been left open.", action: "enter-bunker" },
+      { x: 140, z: -10.2, radius: 3.1, label: "Return to lighthouse", message: "Salt air and the beacon are waiting above.", action: "leave-bunker" },
+      { x: 140, z: -18, radius: 3.2, label: "Sealed lower bulkhead", message: "A heavy lower hatch is sealed from this side. Old warning marks have been scratched into the plate. Whatever lies below was deliberately shut away." }
     ];
     this.activeInteraction = null; this.messageUntil = 0;
     this.interactionHint = document.querySelector("#interaction-hint");
