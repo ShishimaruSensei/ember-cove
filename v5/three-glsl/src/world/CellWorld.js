@@ -206,9 +206,10 @@ export class CellWorld {
     }
   }
 
-  box(parent, name, size, pos, material, bevel = false) {
+  box(parent, name, size, pos, material, bevel = .045) {
     const T = this.THREE;
-    const mesh = new T.Mesh(new T.BoxGeometry(...size), material);
+    const geometry = bevel ? new RoundedBoxGeometry(...size, 2, bevel) : new T.BoxGeometry(...size);
+    const mesh = new T.Mesh(geometry, material);
     mesh.name = name; mesh.position.set(...pos);
     mesh.castShadow = true; mesh.receiveShadow = true; parent.add(mesh);
     return mesh;
