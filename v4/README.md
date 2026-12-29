@@ -59,3 +59,20 @@ The user's concept frames guide the overall composition: a much larger island, a
 ## Preview deployment
 
 The first V4 preview is live at https://ember-cove-v4-preview.onrender.com/. Automatic deploys remain disabled. Do not deploy future work until explicitly approved.
+
+## Water system upgrade (V4)
+
+Implemented in `v4/index.html`:
+
+- The ocean shader retains its depth-dependent shallow-to-deep colour absorption, Fresnel reflection, GGX-style highlights, animated wave normals and shoreline foam.
+- Underwater terrain now uses animated, multi-scale cellular caustic patterns with depth attenuation and slope-aware lighting instead of the previous simple intersecting sine bands.
+- The water surface is rendered double-sided so it remains visible from below the surface.
+- Looking below the waterline fades the scene into a blue-green underwater atmosphere, increases fog density and reduces direct/environment lighting; the effect blends smoothly as the camera enters or leaves the water.
+- The underwater surface view receives a subdued teal tint and transparency rather than using the above-water surface response unchanged.
+
+### Validation status
+
+- Inline JavaScript parses successfully after the changes.
+- The change is committed to `ember-cove-v4` only.
+- Visual shader compilation, caustic appearance at multiple depths, underwater camera traversal and frame-time profiling still require an interactive browser playtest. Do not describe those as verified until tested.
+- No preview deployment was triggered.
