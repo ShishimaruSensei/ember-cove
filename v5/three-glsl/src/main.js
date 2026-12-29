@@ -27,6 +27,42 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color("#9bb7b7");
 scene.fog = new THREE.FogExp2("#9bb7b7", 0.00185);
 
+// Procedural equirectangular sky/ground environment supplies broad image-based reflections.
+const envCanvas = document.createElement("canvas");
+envCanvas.width = 1024; envCanvas.height = 512;
+const envCtx = envCanvas.getContext("2d");
+const skyGradient = envCtx.createLinearGradient(0, 0, 0, 512);
+skyGradient.addColorStop(0, "#466a7a");
+skyGradient.addColorStop(.32, "#a7c0bd");
+skyGradient.addColorStop(.52, "#e5c7a1");
+skyGradient.addColorStop(.58, "#6a7460");
+skyGradient.addColorStop(1, "#263a31");
+envCtx.fillStyle = skyGradient; envCtx.fillRect(0, 0, 1024, 512);
+const sunGlow = envCtx.createRadialGradient(710, 175, 8, 710, 175, 150);
+sunGlow.addColorStop(0, "rgba(255,231,190,.95)");
+sunGlow.addColorStop(.12, "rgba(255,220,170,.34)");
+sunGlow.addColorStop(1, "rgba(255,220,170,0)");
+envCtx.fillStyle = sunGlow; envCtx.fillRect(540, 10, 340, 330);
+const environmentMap = new THREE.CanvasTexture(envCanvas);
+environmentMap.mapping = THREE.EquirectangularReflectionMapping;
+environmentMap.colorSpace = THREE.SRGBColorSpace;
+scene.environment = environmentMap;
+scene.environmentIntensity = .42;
+
+// Low-frequency spherical-harmonic irradiance probe: a stable, inexpensive GI baseline.
+const irradiance = new THREE.SphericalHarmonics3();
+irradiance.coefficients[0].set(.36, .43, .39);
+irradiance.coefficients[1].set(.035, .045, .04);
+irradiance.coefficients[2].set(.025, .032, .028);
+irradiance.coefficients[3].set(-.018, -.012, -.008);
+irradiance.coefficients[4].set(.012, .016, .014);
+irradiance.coefficients[5].set(.008, .01, .009);
+irradiance.coefficients[6].set(-.009, -.007, -.005);
+irradiance.coefficients[7].set(.006, .008, .007);
+irradiance.coefficients[8].set(.004, .005, .004);
+const giProbe = new THREE.LightProbe(irradiance, .72);
+scene.add(giProbe);
+
 const camera = new THREE.PerspectiveCamera(47, window.innerWidth / window.innerHeight, 0.1, 650);
 camera.position.set(102, 83, 124);
 const controls = new OrbitControls(camera, renderer.domElement);
