@@ -148,6 +148,13 @@ function animate() {
     fps = Math.round(frameCount / (elapsed - lastFpsTime));
     const stat = document.querySelector("#fps-value");
     if (stat) stat.textContent = `${fps} FPS`;
+    const visibleCells = [...world.cells.values()].filter(cell => cell.group.visible).length;
+    const cellsNode = document.querySelector("#cell-count");
+    const callsNode = document.querySelector("#draw-calls");
+    const trianglesNode = document.querySelector("#triangle-count");
+    if (cellsNode) cellsNode.textContent = `${visibleCells} / ${world.cells.size}`;
+    if (callsNode) callsNode.textContent = String(renderer.info.render.calls);
+    if (trianglesNode) trianglesNode.textContent = renderer.info.render.triangles.toLocaleString();
     lastFpsTime = elapsed;
     frameCount = 0;
   }
