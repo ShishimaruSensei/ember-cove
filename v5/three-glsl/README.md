@@ -1,24 +1,32 @@
-# Ember Cove V5 — Three.js + GLSL Water Systems
+# Ember Cove V5 — Three.js Island World
 
-This is the first isolated V5 rendering implementation. It is a procedural water test scene and a reusable system module, not a replacement for V4 and not a deployment.
+A separate V5 environment implementation built with Three.js r188, Vite and GLSL. It is an authored procedural island scene, not a replacement for V4 and not a deployment.
 
-## What is implemented
+## Implemented in the current scene
 
-- Three.js r188 with Vite as the development/build tool.
-- A 256 × 256 GPU height/velocity field stored in two ping-pong half-float render targets.
-- GLSL wave propagation using a four-neighbour Laplacian, velocity damping and localized impulses.
-- A displaced water surface with finite-difference normals.
-- Fresnel response, directional highlights, procedural micro-variation and turbulence-driven foam.
-- Pointer/touch interaction: click or tap the water to create a wave.
-- A procedural island silhouette for visual context; no downloaded models, textures or materials.
+- A 180m heightfield island with layered hills, a volcanic ridge, a sloping submerged shelf, exposed coastal rock and a separate lighthouse islet.
+- A lighthouse with tapered masonry shaft, stone belt courses, buttresses, inset windows, lantern glazing, iron mullions, roof and a beacon light.
+- A timber-and-lime-plaster survivor lodge with a raised stone plinth, structural corner posts, recessed windows, shutters, lintels, sill stones, door hardware, pitched roof, rafters and chimney.
+- A separate keeper's store and a long timber causeway with individual deck planks, posts and rails connecting the mainland shore to the lighthouse islet.
+- A corroded aircraft wreck with a fuselage, nose, tailplane, wing, broken panels, exposed ribs and scattered debris.
+- Dense instanced canopy, trunks and understory foliage; exposed rock formations, mangrove roots, shoreline foam and submerged rock.
+- A lived-in survivor camp with fire ring, split logs, ember bed, animated flame/light, bedroll, supplies and drying rack.
+- Two breathing survivors with idle pose variation, two articulated monitor lizards and a coiled jungle snake with subtle head movement.
+- A procedural PBR material set with noisy weathered plaster, stone and roof surfaces; no external asset downloads.
+- A 64m spatial cell grouping system with camera-frustum and distance visibility culling.
+- Procedural equirectangular environment lighting, a spherical-harmonic irradiance probe, directional shadows, atmospheric fog, pollen/mist particles and restrained light-shaft cards.
+- A 256 × 256 GPU height/velocity water field using ping-pong half-float render targets, GLSL wave propagation, pointer impulses, displaced geometry, Fresnel/specular response and turbulence foam.
+- World-space shallow-to-deep water colour absorption and animated Voronoi caustics on the submerged shelf.
 
 ## Project structure
 
-- `src/main.js` — renderer, test environment, camera, input and animation loop.
-- `src/water/WaterSystem.js` — reusable simulation and water mesh owner.
-- `src/shaders/simulation.*.glsl` — GPU wave-field update.
+- `src/main.js` — renderer, lighting, camera, time cycle, world and water orchestration.
+- `src/world/CellWorld.js` — terrain, cell grouping, architecture, foliage, camp, characters, wildlife, wreckage and underwater details.
+- `src/water/WaterSystem.js` — GPU simulation and water surface.
+- `src/shaders/simulation.*.glsl` — wave-field update.
 - `src/shaders/water.*.glsl` — water displacement and shading.
-- `src/style.css` — minimal test-scene controls.
+- `src/shaders/caustics.frag.glsl` — animated underwater caustic network.
+- `src/style.css` — scene HUD.
 
 ## Run locally
 
@@ -29,43 +37,29 @@ npm install
 npm run dev
 ```
 
-Open the local Vite URL printed by the dev server. For a production bundle:
+For a production bundle:
 
 ```bash
 npm run build
 npm run preview
 ```
 
-## Integration contract
+## Honest validation status
 
-Create the system with the existing Three.js namespace, renderer and scene:
+The code has been committed to `ember-cove-v5`, but a successful Vite build and an in-browser visual/performance pass have **not yet been verified**. The GitHub Actions workflow did not return a run for the latest commits. Do not treat the current scene as production-ready until the build, WebGL shader compilation, camera views, cell visibility, water stability and target-laptop frame time are checked.
 
-```js
-const water = new WaterSystem(THREE, renderer, scene, {
-  size: 320,
-  resolution: 256,
-  level: -1.35
-});
-```
+## Known next engineering passes
 
-Call `water.update(deltaSeconds, camera)` once per frame. To create a wave from a world-space point, call `water.addImpulseWorld(x, z, strength)`; for a raycast hit, pass its UV to `water.addImpulseUv(u, v, strength)`. Call `water.dispose()` when the owning scene is destroyed.
+- Replace the radial water-depth approximation with a real bathymetry/depth texture and shoreline intersection.
+- Couple wave impulses to rain, footsteps, wildlife, debris and bridge supports.
+- Add underwater fog/absorption, particles, bubbles, waterfall flow and spray.
+- Upgrade the procedural material set with generated normal/roughness maps and localized wetness, moss, salt, scratches and edge wear.
+- Add higher-quality GI/volumetric integration and measured quality tiers.
+- Expand the camp into the full island discovery sequence, then add gameplay traversal, collision, interaction and save/load.
+- Profile and tune draw calls, shadows, shader cost and cell bounds on the target laptop and mobile browsers.
 
-The module intentionally receives Three.js as a dependency rather than creating a second renderer. This keeps ownership with the Ember Cove host scene and makes the water system replaceable.
+## Boundaries
 
-## Required next water layers
-
-The GPU wave field is a foundation, not the completed ocean. The V5 water roadmap requires bathymetry/depth maps, wavelength-aware depth absorption, shoreline run-up and foam, moving underwater caustics, underwater fog/particles/bubbles, rain and storm response, waterfall turbulence, spray and physical interaction with bridge supports, rocks, wreckage and characters. See the [world rendering bible](../docs/world-construction-rendering-bible.md#4-water--full-environmental-system) for the full acceptance criteria.
-
-## Current limitations / next validation
-
-- This is a first water-field prototype, not final ocean rendering.
-- The simulation uses a fixed 256² field and one update per rendered frame; performance and stability must be profiled on the target laptop and mobile browsers.
-- Shoreline intersection, depth-aware absorption, underwater caustics, spray particles, rain coupling and wave interaction with bridge/collision geometry are not implemented yet.
-- The test scene uses a simple procedural island silhouette; V5 world terrain and existing authored landmarks remain separate.
-- Run the Vite build and perform visual/browser testing before integrating this module into the full V5 expedition scene.
-
-## Project boundaries
-
-- All files are under `v5/three-glsl/` on branch `ember-cove-v5`.
-- V4 and the deployed preview remain untouched.
-- Nothing in this prototype is deployed.
+- All V5 work stays under `v5/three-glsl/` on `ember-cove-v5`.
+- V4 remains unchanged.
+- Nothing has been deployed.
