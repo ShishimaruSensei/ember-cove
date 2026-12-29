@@ -372,8 +372,12 @@ export class CellWorld {
       const z = 28 - i * 4.0;
       const deck = this.box(bridge, "Individual weathered bridge deck plank", [7.4, .35, 3.9], [0, 0, z], i % 3 ? this.materials.wood : this.materials.woodDark);
       deck.rotation.y = (hash(i, 2) - .5) * .025;
-      if (i % 3 === 0) for (const x of [-3.2, 3.2]) {
-        this.box(bridge, "Bridge post", [.35, 1.8, .35], [x, .85, z], this.materials.woodDark);
+      if (i % 3 === 0) {
+        for (const x of [-3.2, 3.2]) {
+          this.box(bridge, "Bridge post", [.35, 1.8, .35], [x, .85, z], this.materials.woodDark);
+          this.cylinder(bridge, "Salt-darkened bridge support pile", .24, .34, 5.2, [x, -2.75, z], this.materials.bark, 8);
+        }
+        this.box(bridge, "Under-deck cross brace", [6.6, .2, .2], [0, -1.9, z], this.materials.woodDark);
       }
     }
     for (const x of [-3.2, 3.2]) {
