@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101b24" />
+    <title>Ember Cove V5 — Water Systems Lab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <main id="app">
+      <div id="viewport" aria-label="Interactive Ember Cove water simulation"></div>
+      <header class="hud hud-top">
+        <div class="brand">
+          <span class="brand-mark"></span>
+          <div>
+            <p class="eyebrow">EMBER COVE · V5 RENDERING STUDY</p>
+            <h1>Ocean systems</h1>
+          </div>
+        </div>
+        <div class="status"><span class="status-dot"></span> REAL-TIME SIMULATION</div>
+      </header>
+      <section class="hud panel">
+        <p class="eyebrow">FIELD TEST 01</p>
+        <h2>Interactive water</h2>
+        <p class="description">Click or tap the surface to send a wave through the water. Drag to orbit. Scroll to move closer.</p>
+        <label for="wave-strength">Impulse strength <output id="strength-value">0.75</output></label>
+        <input id="wave-strength" type="range" min="0.2" max="1.8" step="0.05" value="0.75" />
+        <div class="readout">
+          <span>SIMULATION</span><strong>GPU · GLSL</strong>
+        </div>
+        <div class="readout">
+          <span>WAVE FIELD</span><strong>256 × 256</strong>
+        </div>
+        <div class="readout">
+          <span>RENDERER</span><strong>THREE.JS r188</strong>
+        </div>
+      </section>
+      <footer class="hud hud-bottom">
+        <span>V5 / ENVIRONMENT SYSTEMS</span>
+        <span>NO EXTERNAL ASSETS · PROCEDURAL TEST SCENE</span>
+      </footer>
+      <div id="loading">INITIALISING WATER FIELD…</div>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
