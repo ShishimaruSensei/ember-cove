@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { PlayerController } from "./world/PlayerController.js";
 import { WaterSystem } from "./water/WaterSystem.js";
 import { CellWorld } from "./world/CellWorld.js";
 import { WORLD_MAP } from "./world/WorldMap.js";
@@ -66,13 +66,7 @@ scene.add(giProbe);
 
 const camera = new THREE.PerspectiveCamera(47, window.innerWidth / window.innerHeight, 0.1, 650);
 camera.position.set(102, 83, 124);
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 2, -2);
-controls.enableDamping = true;
-controls.dampingFactor = 0.045;
-controls.minDistance = 28;
-controls.maxDistance = 245;
-controls.maxPolarAngle = Math.PI * 0.485;
+
 
 const hemisphere = new THREE.HemisphereLight("#d9eee8", "#354238", 1.45);
 scene.add(hemisphere);
@@ -93,6 +87,7 @@ scene.add(sun.target);
 scene.add(new THREE.AmbientLight("#78948a", 0.24));
 
 const world = new CellWorld(THREE, scene, renderer);
+const player = new PlayerController(THREE, scene, camera, renderer.domElement);
 const water = new WaterSystem(THREE, renderer, scene, {
   size: 320,
   resolution: 256,
@@ -196,12 +191,12 @@ window.addEventListener("beforeunload", () => {
   water.dispose();
   world.dispose();
   environmentMap.dispose();
-  controls.dispose();
+  player.dispose();
   renderer.dispose();
 });
 
 window.__emberCoveV5 = {
-  world, water, renderer, scene, camera, controls,
-  version: "V5-island-world-0.2.0",
+  world, water, player, renderer, scene, camera,
+  version: "V5-island-expedition-0.3.0",
   getStats: () => ({ fps, cells: world.cells.size, drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles })
 };
