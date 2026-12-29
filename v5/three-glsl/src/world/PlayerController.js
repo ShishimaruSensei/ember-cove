@@ -180,8 +180,8 @@ export class PlayerController {
       const step = clamp(Math.ceil(Math.max(0, progress) / 1.02), 0, 6);
       return .35 + step * .42;
     }
-    if (this.bridgeDistance(x, z) < 3.2) return .35;
-    if (onIslet) return 2.87;
+    if (this.bridgeDistance(x, z) < 3.2) return .02;
+    if (onIslet) return 2.96;
     return sampleTerrainHeight(x, z);
   }
 
