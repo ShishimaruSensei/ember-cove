@@ -52,6 +52,10 @@ Call `water.update(deltaSeconds, camera)` once per frame. To create a wave from 
 
 The module intentionally receives Three.js as a dependency rather than creating a second renderer. This keeps ownership with the Ember Cove host scene and makes the water system replaceable.
 
+## Required next water layers
+
+The GPU wave field is a foundation, not the completed ocean. The V5 water roadmap requires bathymetry/depth maps, wavelength-aware depth absorption, shoreline run-up and foam, moving underwater caustics, underwater fog/particles/bubbles, rain and storm response, waterfall turbulence, spray and physical interaction with bridge supports, rocks, wreckage and characters. See the [world rendering bible](../docs/world-construction-rendering-bible.md#4-water--full-environmental-system) for the full acceptance criteria.
+
 ## Current limitations / next validation
 
 - This is a first water-field prototype, not final ocean rendering.
