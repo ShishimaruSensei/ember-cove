@@ -69,3 +69,8 @@ The initial third-person traversal implementation passed a GitHub Actions Vite p
 - All V5 work stays under `v5/three-glsl/` on `ember-cove-v5`.
 - V4 remains unchanged.
 - Nothing has been deployed.
+
+
+### Hidden lighthouse bunker
+
+The lighthouse rock shelf now has a traversable, rock-cut pressure-door entrance. Interacting at the threshold moves the explorer into a fully enclosed keeper bunker with reinforced concrete construction, exposed steel ribs, utility lighting, service pipes, supply shelving, a cot, navigation table and a sealed lower bulkhead. The player can inspect the sealed hatch and return through the entry; interior floor height and wall/doorway collision are handled separately from the island terrain.
