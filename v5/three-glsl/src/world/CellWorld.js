@@ -187,6 +187,34 @@ export class CellWorld {
 
   buildShoreAndCliffs() {
     const T = this.THREE;
+    // A contoured sand shelf follows the terrain instead of using a flat circular decal.
+    const beachGeo = new T.BufferGeometry();
+    const beachPositions = [], beachUvs = [], beachColors = [], beachIndices = [];
+    const radialSteps = 5, segments = 160;
+    const drySand = new T.Color("#c4b18a"), wetSand = new T.Color("#6c705f");
+    for (let ring = 0; ring <= radialSteps; ring++) {
+      const t = ring / radialSteps;
+      const radius = 59 + t * 18;
+      for (let i = 0; i <= segments; i++) {
+        const a = i / segments * Math.PI * 2;
+        const x = Math.cos(a) * radius, z = Math.sin(a) * radius;
+        beachPositions.push(x, terrainHeight(x, z) + .045, z);
+        beachUvs.push(x / 9, z / 9);
+        const color = drySand.clone().lerp(wetSand, smooth(.28, .96, t));
+        beachColors.push(color.r, color.g, color.b);
+        if (ring < radialSteps && i < segments) {
+          const a0 = ring * (segments + 1) + i, b0 = a0 + segments + 1;
+          beachIndices.push(a0, b0, a0 + 1, b0, b0 + 1, a0 + 1);
+        }
+      }
+    }
+    beachGeo.setAttribute("position", new T.Float32BufferAttribute(beachPositions, 3));
+    beachGeo.setAttribute("uv", new T.Float32BufferAttribute(beachUvs, 2));
+    beachGeo.setAttribute("color", new T.Float32BufferAttribute(beachColors, 3));
+    beachGeo.setIndex(beachIndices); beachGeo.computeVertexNormals();
+    const beach = new T.Mesh(beachGeo, this.materials.sand);
+    beach.name = "Contoured island beach · dry-to-wet sand transition";
+    beach.receiveShadow = true; this.add(beach, 0, 0);
     for (let i = 0; i < 34; i++) {
       const a = i / 34 * Math.PI * 2;
       const x = Math.cos(a) * 76, z = Math.sin(a) * 76;
