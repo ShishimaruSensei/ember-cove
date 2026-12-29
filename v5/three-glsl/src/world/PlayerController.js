@@ -19,6 +19,13 @@ export class PlayerController {
     this.yaw = Math.PI * .78; this.pitch = .19;
     this.speed = 0; this.grounded = true; this.walkPhase = 0;
     this.keys = new Set(); this.joystick = { x: 0, y: 0 };
+    this.obstacles = [
+      { x: -15, z: 18, radius: 7.1 },
+      { x: -38, z: -8, radius: 6.2 },
+      { x: -7, z: 26, radius: 2.0 },
+      { x: 97, z: -15, radius: 5.8 },
+      { x: 86, z: -10, radius: 3.2 }
+    ];
     this.drag = null; this.enabled = true;
     this.buildCharacter();
     this.bindInput();
@@ -139,11 +146,23 @@ export class PlayerController {
     return Math.hypot(x - (ax + vx * t), z - (az + vz * t));
   }
 
-  groundAt(x, z) {
+  isletRampProgress(x, z) {
     const bridge = WORLD_MAP.landmarks.lighthouseBridge;
+    const entryX = bridge.x + Math.sin(bridge.yaw) * bridge.length * .5;
+    const entryZ = bridge.z + Math.cos(bridge.yaw) * bridge.length * .5;
+    return (x - entryX) * Math.sin(bridge.yaw) + (z - entryZ) * Math.cos(bridge.yaw);
+  }
+
+  groundAt(x, z) {
     const islet = WORLD_MAP.landmarks.lighthouseIslet;
+    const onIslet = Math.hypot(x - islet.x, z - islet.z) < 13.5;
+    const progress = this.isletRampProgress(x, z);
+    if (onIslet && progress > -.8) {
+      const step = clamp(Math.ceil(Math.max(0, progress) / 1.02), 0, 6);
+      return .35 + step * .42;
+    }
     if (this.bridgeDistance(x, z) < 3.2) return .35;
-    if (Math.hypot(x - islet.x, z - islet.z) < 13.5) return 2.85;
+    if (onIslet) return 2.87;
     return sampleTerrainHeight(x, z);
   }
 
@@ -152,7 +171,11 @@ export class PlayerController {
     const islet = WORLD_MAP.landmarks.lighthouseIslet;
     const onIslet = Math.hypot(x - islet.x, z - islet.z) < 13.5;
     const onBridge = this.bridgeDistance(x, z) < 3.2;
-    return (radius < 77 && !onIslet) || onBridge || onIslet;
+    if (!((radius < 77 && !onIslet) || onBridge || onIslet)) return false;
+    for (const obstacle of this.obstacles) {
+      if (Math.hypot(x - obstacle.x, z - obstacle.z) < obstacle.radius) return false;
+    }
+    return true;
   }
 
   update(delta) {
