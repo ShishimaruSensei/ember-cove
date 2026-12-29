@@ -74,3 +74,8 @@ The initial third-person traversal implementation passed a GitHub Actions Vite p
 ### Hidden lighthouse bunker
 
 The lighthouse rock shelf now has a traversable, rock-cut pressure-door entrance. Interacting at the threshold moves the explorer into a fully enclosed keeper bunker with reinforced concrete construction, exposed steel ribs, utility lighting, service pipes, supply shelving, a cot, navigation table and a sealed lower bulkhead. The player can inspect the sealed hatch and return through the entry; interior floor height and wall/doorway collision are handled separately from the island terrain.
+
+
+### Ancient jungle ruins and serpent cavern
+
+Beyond the jungle approach, V5 now includes a collapsed sanctuary with displaced processional stones, a broken guardian, a fractured offering altar, a damaged colonnade and reclaimed masonry. The dark cave threshold leads into a separate traversable cavern containing a faceted rock canopy, stalactites, carved pillars, a shallow pool, broken stepping stones, abandoned offerings, scattered bones and an inscribed serpent tablet. A reactive cavern serpent raises and turns its head near the shrine. The player can enter and leave the cavern, inspect the serpent and read the tablet; the cave has its own ground and collision bounds.
