@@ -14,6 +14,8 @@ A separate V5 environment implementation built with Three.js r188, Vite and GLSL
 - Two breathing survivors with idle pose variation, two articulated monitor lizards and a coiled jungle snake with subtle head movement.
 - A procedural PBR material set with noisy weathered plaster, stone, roof and sand surfaces; generated bump maps and bevelled hard-surface kit components; no external asset downloads.
 - An authored world map with named landmark coordinates and regions, 64m spatial cell grouping, camera-frustum/distance visibility culling, and live visible-cell/draw-call/triangle diagnostics.
+- A third-person explorer with a detailed survival outfit, backpack and bedroll; WASD/arrow-key movement, drag camera look, mobile virtual joystick, animated gait, terrain-height following, collision volumes around major structures, and a walkable causeway with a seven-step lighthouse-islet landing.
+- Proximity-based inspection interactions at the aircraft wreck, survivor lodge, campfire and lighthouse, with keyboard E and a mobile inspect button.
 - A third-person explorer with a detailed survival outfit, backpack and bedroll; WASD/arrow-key movement, drag camera look, a mobile virtual joystick, animated gait, terrain-height following, landmark collision volumes, a walkable causeway and a six-step lighthouse-islet landing.
 - Procedural equirectangular environment lighting, a spherical-harmonic irradiance probe, directional shadows, atmospheric fog, pollen/mist particles and restrained light-shaft cards.
 - A 256 × 256 GPU height/velocity water field using ping-pong half-float render targets, GLSL wave propagation, pointer impulses, displaced geometry, Fresnel/specular response and turbulence foam.
@@ -23,6 +25,8 @@ A separate V5 environment implementation built with Three.js r188, Vite and GLSL
 
 - `src/main.js` — renderer, lighting, camera, time cycle, world and water orchestration.
 - `src/world/CellWorld.js` — terrain, cell grouping, architecture, foliage, camp, characters, wildlife, wreckage and underwater details.
+- `src/world/PlayerController.js` — third-person character, keyboard/touch input, camera follow, terrain collision, landmark obstacles and inspection interactions.
+- `src/world/WorldMap.js` — authored landmark coordinates and region definitions.
 - `src/world/PlayerController.js` — third-person character, keyboard/touch input, camera follow, terrain collision and bridge/islet traversal.
 - `src/world/WorldMap.js` — authored landmark coordinates and region definitions.
 - `src/water/WaterSystem.js` — GPU simulation and water surface.
