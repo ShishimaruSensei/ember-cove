@@ -228,6 +228,29 @@ export class CellWorld {
     const redLight = new T.PointLight("#d94a32", 3, 5, 2); redLight.position.copy(warning.position); bunker.add(redLight);
     bunker.position.set(140, 0, -15);
     this.add(bunker, 140, -15);
+
+    // Surface access is cut into the keeper's rock shelf beside the tower.
+    const entrance = new T.Group();
+    entrance.name = "Lighthouse rock-cut bunker entrance · open pressure doorway";
+    this.box(entrance, "Rock-cut entrance left pier", [1.15, 4.3, 1.45], [-2.05, 2.05, 0], this.materials.stone, .08);
+    this.box(entrance, "Rock-cut entrance right pier", [1.15, 4.3, 1.45], [2.05, 2.05, 0], this.materials.stone, .08);
+    this.box(entrance, "Rock-cut entrance lintel", [5.2, 1.05, 1.5], [0, 4.05, 0], this.materials.stone, .08);
+    this.box(entrance, "Recessed dark entrance throat", [2.85, 3.35, .16], [0, 1.85, -.68], this.materials.woodDark, .02);
+    const pressureDoor = this.box(entrance, "Bunker pressure door · left open", [.16, 3.25, 2.5], [-1.55, 1.72, -.45], this.materials.rust, .035);
+    pressureDoor.rotation.y = -.16;
+    for (const y of [.55, 1.35, 2.15, 2.95]) this.box(entrance, "Entrance door locking rib", [.12, .1, 2.25], [-1.48, y, -.42], this.materials.metal, .015);
+    for (let i = 0; i < 4; i++) {
+      const tread = this.box(entrance, "Worn descending basalt entry step", [3.6, .22, .62], [0, .78 - i * .19, .65 + i * .62], this.materials.stone, .035);
+      tread.rotation.x = .03;
+    }
+    this.box(entrance, "Keeper bunker identification plaque", [1.55, .62, .1], [0, 3.12, .78], this.materials.metal, .025);
+    const entryLampMat = new T.MeshStandardMaterial({ color: "#ffd39a", emissive: "#ff9f52", emissiveIntensity: 1.7 });
+    const entryLamp = new T.Mesh(new T.SphereGeometry(.13, 10, 8), entryLampMat);
+    entryLamp.position.set(2.3, 3.45, .82); entrance.add(entryLamp);
+    const entryLight = new T.PointLight("#ffb66f", 4, 7, 2); entryLight.position.copy(entryLamp.position); entrance.add(entryLight);
+    entrance.position.set(103, .95, -9);
+    entrance.rotation.y = -.18;
+    this.add(entrance, 103, -9);
   }
 
   buildTerrain() {
