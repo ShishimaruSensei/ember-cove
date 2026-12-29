@@ -14,6 +14,7 @@ A separate V5 environment implementation built with Three.js r188, Vite and GLSL
 - Two breathing survivors with idle pose variation, two articulated monitor lizards and a coiled jungle snake with subtle head movement.
 - A procedural PBR material set with noisy weathered plaster, stone, roof and sand surfaces; generated bump maps and bevelled hard-surface kit components; no external asset downloads.
 - An authored world map with named landmark coordinates and regions, 64m spatial cell grouping, camera-frustum/distance visibility culling, and live visible-cell/draw-call/triangle diagnostics.
+- A third-person explorer with a detailed survival outfit, backpack and bedroll; WASD/arrow-key movement, drag camera look, a mobile virtual joystick, animated gait, terrain-height following, landmark collision volumes, a walkable causeway and a six-step lighthouse-islet landing.
 - Procedural equirectangular environment lighting, a spherical-harmonic irradiance probe, directional shadows, atmospheric fog, pollen/mist particles and restrained light-shaft cards.
 - A 256 × 256 GPU height/velocity water field using ping-pong half-float render targets, GLSL wave propagation, pointer impulses, displaced geometry, Fresnel/specular response and turbulence foam.
 - World-space shallow-to-deep water colour absorption and animated Voronoi caustics on the submerged shelf.
@@ -22,6 +23,8 @@ A separate V5 environment implementation built with Three.js r188, Vite and GLSL
 
 - `src/main.js` — renderer, lighting, camera, time cycle, world and water orchestration.
 - `src/world/CellWorld.js` — terrain, cell grouping, architecture, foliage, camp, characters, wildlife, wreckage and underwater details.
+- `src/world/PlayerController.js` — third-person character, keyboard/touch input, camera follow, terrain collision and bridge/islet traversal.
+- `src/world/WorldMap.js` — authored landmark coordinates and region definitions.
 - `src/water/WaterSystem.js` — GPU simulation and water surface.
 - `src/shaders/simulation.*.glsl` — wave-field update.
 - `src/shaders/water.*.glsl` — water displacement and shading.
@@ -46,7 +49,7 @@ npm run preview
 
 ## Honest validation status
 
-The code has been committed to `ember-cove-v5`, but a successful Vite build and an in-browser visual/performance pass have **not yet been verified**. The GitHub Actions workflow did not return a run for the latest commits. Do not treat the current scene as production-ready until the build, WebGL shader compilation, camera views, cell visibility, water stability and target-laptop frame time are checked.
+A previous V5 build passed in GitHub Actions. The new traversal and islet-access changes have been committed, but their own CI run and in-browser visual/gameplay verification are still pending. Do not treat the latest traversal pass as runtime-validated until the current branch build and actual movement/collision checks pass. Do not treat the current scene as production-ready until the build, WebGL shader compilation, camera views, cell visibility, water stability and target-laptop frame time are checked.
 
 ## Known next engineering passes
 
@@ -55,7 +58,7 @@ The code has been committed to `ember-cove-v5`, but a successful Vite build and 
 - Add underwater fog/absorption, particles, bubbles, waterfall flow and spray.
 - Upgrade the procedural material set with generated normal/roughness maps and localized wetness, moss, salt, scratches and edge wear.
 - Add higher-quality GI/volumetric integration and measured quality tiers.
-- Expand the camp into the full island discovery sequence, then add gameplay traversal, collision, interaction and save/load.
+- Add foot IK, finer collision against natural props and vegetation, interaction prompts, cave/ruin/hot-spring/mountain-lake regions, the discovery sequence and save/load.
 - Profile and tune draw calls, shadows, shader cost and cell bounds on the target laptop and mobile browsers.
 
 ## Boundaries
