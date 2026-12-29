@@ -1,0 +1,504 @@
+import * as THREE from "three";
+
+const clamp = THREE.MathUtils.clamp;
+const smooth = THREE.MathUtils.smoothstep;
+const hash = (x, z, seed = 1) => {
+  const n = Math.sin(x * 127.1 + z * 311.7 + seed * 74.7) * 43758.5453;
+  return n - Math.floor(n);
+};
+const noise = (x, z, scale, seed = 1) => {
+  const px = x / scale, pz = z / scale;
+  const ix = Math.floor(px), iz = Math.floor(pz);
+  const fx = px - ix, fz = pz - iz;
+  const ux = fx * fx * (3 - 2 * fx), uz = fz * fz * (3 - 2 * fz);
+  return THREE.MathUtils.lerp(
+    THREE.MathUtils.lerp(hash(ix, iz, seed), hash(ix + 1, iz, seed), ux),
+    THREE.MathUtils.lerp(hash(ix, iz + 1, seed), hash(ix + 1, iz + 1, seed), ux), uz
+  );
+};
+const terrainHeight = (x, z) => {
+  const d = Math.sqrt((x * 0.91) ** 2 + (z * 1.02) ** 2);
+  const edge = 1 - smooth(61, 91, d);
+  const hills = noise(x, z, 30, 4) * 5 + noise(x, z, 12, 8) * 1.8;
+  const ridge = Math.max(0, 1 - Math.abs(x + 0.38 * z - 15) / 28) * 15;
+  const peak = Math.max(0, 1 - Math.sqrt((x + 19) ** 2 + (z + 28) ** 2) / 34) ** 2 * 18;
+  return Math.max(-1.8, (1.5 + hills + ridge + peak) * edge - 1.8);
+};
+
+function makeCanvasTexture(THREE, kind) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 512;
+  const ctx = canvas.getContext("2d");
+  const palettes = {
+    ground: ["#4e5843", "#697052", "#303d32", "#82785b"],
+    plaster: ["#b9a88a", "#d0c1a2", "#8f806a", "#c7b596"],
+    stone: ["#555b54", "#77776a", "#343b39", "#8a8372"],
+    roof: ["#343e3b", "#4b5149", "#252f30", "#626053"]
+  };
+  const colors = palettes[kind];
+  ctx.fillStyle = colors[0]; ctx.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 17000; i++) {
+    const x = Math.random() * 512, y = Math.random() * 512;
+    ctx.globalAlpha = 0.08 + Math.random() * 0.22;
+    ctx.fillStyle = colors[Math.floor(Math.random() * colors.length)];
+    const s = kind === "ground" ? 1 + Math.random() * 5 : 1 + Math.random() * 3;
+    ctx.fillRect(x, y, s, s);
+  }
+  if (kind === "plaster" || kind === "stone") {
+    for (let i = 0; i < 90; i++) {
+      ctx.globalAlpha = 0.07; ctx.strokeStyle = "#171c19"; ctx.lineWidth = 1 + Math.random() * 2;
+      ctx.beginPath(); const x = Math.random() * 512, y = Math.random() * 512;
+      ctx.moveTo(x, y); ctx.lineTo(x + Math.random() * 22 - 11, y + 12 + Math.random() * 35); ctx.stroke();
+    }
+  }
+  ctx.globalAlpha = 1;
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.anisotropy = 4;
+  return texture;
+}
+
+export class CellWorld {
+  constructor(THREE, scene, renderer) {
+    this.THREE = THREE; this.scene = scene; this.renderer = renderer;
+    this.cells = new Map(); this.cellSize = 64; this.clock = 0;
+    this.tmp = new THREE.Vector3();
+    this.materials = this.createMaterials();
+    this.build();
+  }
+
+  createMaterials() {
+    const T = this.THREE;
+    const groundMap = makeCanvasTexture(T, "ground"); groundMap.repeat.set(12, 12);
+    const plasterMap = makeCanvasTexture(T, "plaster"); plasterMap.repeat.set(2, 2);
+    const stoneMap = makeCanvasTexture(T, "stone"); stoneMap.repeat.set(3, 3);
+    const roofMap = makeCanvasTexture(T, "roof"); roofMap.repeat.set(2, 2);
+    return {
+      ground: new T.MeshStandardMaterial({ map: groundMap, color: "#a0a18a", roughness: 1 }),
+      grass: new T.MeshStandardMaterial({ color: "#52664a", roughness: 1 }),
+      darkGrass: new T.MeshStandardMaterial({ color: "#344b3b", roughness: 1 }),
+      leaf: new T.MeshStandardMaterial({ color: "#365844", roughness: .94 }),
+      leafLight: new T.MeshStandardMaterial({ color: "#637653", roughness: .9 }),
+      bark: new T.MeshStandardMaterial({ color: "#554537", roughness: 1 }),
+      plaster: new T.MeshStandardMaterial({ map: plasterMap, color: "#d4c4a1", roughness: .93 }),
+      stone: new T.MeshStandardMaterial({ map: stoneMap, color: "#a0a092", roughness: 1 }),
+      roof: new T.MeshStandardMaterial({ map: roofMap, color: "#555a4e", roughness: .88 }),
+      wood: new T.MeshStandardMaterial({ color: "#6a4c32", roughness: .9 }),
+      woodDark: new T.MeshStandardMaterial({ color: "#392f26", roughness: .92 }),
+      metal: new T.MeshStandardMaterial({ color: "#59645f", metalness: .72, roughness: .38 }),
+      rust: new T.MeshStandardMaterial({ color: "#80513b", metalness: .58, roughness: .72 }),
+      glass: new T.MeshStandardMaterial({ color: "#8eaaa5", metalness: .3, roughness: .12, transparent: true, opacity: .58 }),
+      linen: new T.MeshStandardMaterial({ color: "#b6a78a", roughness: 1, side: T.DoubleSide }),
+      waterBed: new T.MeshStandardMaterial({ color: "#385d58", roughness: .82 })
+    };
+  }
+
+  cellKey(x, z) { return `${Math.floor(x / this.cellSize)},${Math.floor(z / this.cellSize)}`; }
+  cellAt(x, z) {
+    const key = this.cellKey(x, z);
+    if (!this.cells.has(key)) {
+      const group = new this.THREE.Group(); group.name = `WorldCell:${key}`;
+      group.userData.cellKey = key; this.scene.add(group);
+      this.cells.set(key, { group, x: Math.floor(x / this.cellSize), z: Math.floor(z / this.cellSize), always: false });
+    }
+    return this.cells.get(key).group;
+  }
+  add(mesh, x, z) { this.cellAt(x, z).add(mesh); return mesh; }
+
+  build() {
+    this.buildTerrain();
+    this.buildShoreAndCliffs();
+    this.buildArchitecture();
+    this.buildVegetation();
+    this.buildCampLife();
+    this.buildWreck();
+    this.buildWaterDetails();
+    this.buildAtmosphere();
+  }
+
+  buildTerrain() {
+    const T = this.THREE, size = 180, segments = 180;
+    const geo = new T.PlaneGeometry(size, size, segments, segments);
+    geo.rotateX(-Math.PI / 2);
+    const p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), z = p.getZ(i);
+      p.setY(i, terrainHeight(x, z));
+    }
+    geo.computeVertexNormals();
+    const terrain = new T.Mesh(geo, this.materials.ground);
+    terrain.name = "Authored island terrain · 180m heightfield";
+    terrain.receiveShadow = true; terrain.castShadow = true;
+    this.add(terrain, 0, 0);
+
+    const underGeo = new T.PlaneGeometry(250, 250, 1, 1); underGeo.rotateX(-Math.PI / 2);
+    const bed = new T.Mesh(underGeo, this.materials.waterBed); bed.position.y = -5.2;
+    bed.receiveShadow = true; this.add(bed, 0, 0);
+
+    // Exposed geological strata wrap the island's eroded outer shelf.
+    const strataMat = this.materials.stone;
+    for (let i = 0; i < 84; i++) {
+      const a = i / 84 * Math.PI * 2, r = 68 + hash(i, 3) * 8;
+      const x = Math.cos(a) * r, z = Math.sin(a) * r;
+      const h = terrainHeight(x, z);
+      const rock = new T.Mesh(new T.DodecahedronGeometry(1, 1), strataMat);
+      rock.position.set(x, -1.4 + h * .48, z);
+      rock.scale.set(3.2 + hash(i, 9) * 4, 2.5 + hash(i, 5) * 5, 3 + hash(i, 2) * 4);
+      rock.rotation.set(hash(i, 1), a, hash(i, 6) * .4);
+      rock.castShadow = true; rock.receiveShadow = true;
+      this.add(rock, x, z);
+    }
+  }
+
+  buildShoreAndCliffs() {
+    const T = this.THREE;
+    for (let i = 0; i < 34; i++) {
+      const a = i / 34 * Math.PI * 2;
+      const x = Math.cos(a) * 61, z = Math.sin(a) * 61;
+      const h = terrainHeight(x, z);
+      for (let j = 0; j < 3; j++) {
+        const boulder = new T.Mesh(new T.IcosahedronGeometry(1, 1), this.materials.stone);
+        boulder.position.set(x + Math.cos(a + j) * 2.4, h - .6 + j * .1, z + Math.sin(a + j) * 2.4);
+        boulder.scale.set(2.5 + hash(i, j) * 3, 1.2 + hash(j, i) * 1.7, 2.1 + hash(i + j, 7) * 2);
+        boulder.rotation.set(hash(i, j) * .4, a, hash(j, i) * .3);
+        boulder.castShadow = true; boulder.receiveShadow = true;
+        this.add(boulder, x, z);
+      }
+    }
+    // A stepped volcanic ridge behind the survivor camp.
+    for (let i = 0; i < 12; i++) {
+      const x = -40 + i * 5.4, z = -36 + Math.sin(i * .7) * 7;
+      const peak = new T.Mesh(new T.ConeGeometry(7 + hash(i, 1) * 5, 15 + hash(i, 4) * 13, 7, 2), this.materials.stone);
+      peak.position.set(x, terrainHeight(x, z) + 4, z); peak.rotation.z = (hash(i, 9) - .5) * .18;
+      peak.castShadow = true; peak.receiveShadow = true; this.add(peak, x, z);
+    }
+  }
+
+  box(parent, name, size, pos, material, bevel = false) {
+    const T = this.THREE;
+    const mesh = new T.Mesh(new T.BoxGeometry(...size), material);
+    mesh.name = name; mesh.position.set(...pos);
+    mesh.castShadow = true; mesh.receiveShadow = true; parent.add(mesh);
+    return mesh;
+  }
+
+  cylinder(parent, name, r1, r2, h, pos, material, segments = 12) {
+    const mesh = new this.THREE.Mesh(new this.THREE.CylinderGeometry(r1, r2, h, segments), material);
+    mesh.name = name; mesh.position.set(...pos); mesh.castShadow = true; mesh.receiveShadow = true; parent.add(mesh);
+    return mesh;
+  }
+
+  makeGableRoof(parent, x, y, z, width, depth, height) {
+    const T = this.THREE;
+    const ridge = this.box(parent, "Roof ridge beam", [width + .5, .22, .22], [x, y + height, z], this.materials.woodDark);
+    ridge.rotation.z = 0;
+    for (const side of [-1, 1]) {
+      const panel = this.box(parent, "Separate pitched roof plane", [width + .8, .22, Math.sqrt(depth * depth + height * height)], [x, y + height * .5, z + side * depth * .25], this.materials.roof);
+      panel.rotation.x = side * Math.atan2(height, depth);
+      const fascia = this.box(parent, "Roof fascia", [width + .9, .32, .18], [x, y + .05, z + side * depth * .5], this.materials.woodDark);
+      fascia.rotation.x = side * Math.atan2(height, depth);
+    }
+    return ridge;
+  }
+
+  buildArchitecture() {
+    const T = this.THREE;
+    // Lighthouse island: a tapering masonry tower with real wall thickness cues,
+    // stone courses, buttresses, lantern gallery, metal framing and weathered roof.
+    const lx = 38, lz = -24, ly = terrainHeight(lx, lz);
+    const lighthouse = new T.Group(); lighthouse.name = "Lighthouse · masonry tower and lantern room";
+    this.cylinder(lighthouse, "Octagonal lighthouse foundation", 5.2, 5.8, 1.6, [0, .8, 0], this.materials.stone, 8);
+    this.cylinder(lighthouse, "Tapered lighthouse shaft", 3.25, 4.4, 22, [0, 12, 0], this.materials.plaster, 12);
+    for (let y = 3; y < 22; y += 3.2) this.cylinder(lighthouse, "Masonry belt course", 4.05 - y * .035, 4.15 - y * .035, .24, [0, y, 0], this.materials.stone, 12);
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2 + Math.PI / 4;
+      const buttress = new T.Mesh(new T.BoxGeometry(.9, 7, 1.2), this.materials.stone);
+      buttress.position.set(Math.cos(a) * 3.35, 4.2, Math.sin(a) * 3.35); buttress.rotation.y = -a;
+      lighthouse.add(buttress);
+    }
+    for (let y = 5; y < 19; y += 5) {
+      const window = new T.Mesh(new T.BoxGeometry(.7, 1.7, .18), this.materials.woodDark);
+      window.position.set(0, y, 3.55 - y * .018); lighthouse.add(window);
+      const inset = new T.Mesh(new T.BoxGeometry(.46, 1.35, .08), this.materials.glass);
+      inset.position.set(0, y, 3.67 - y * .018); lighthouse.add(inset);
+    }
+    this.cylinder(lighthouse, "Lantern gallery stone balcony", 4.6, 4.6, .5, [0, 23.1, 0], this.materials.stone, 12);
+    this.cylinder(lighthouse, "Lantern lower metal ring", 3.7, 3.7, .32, [0, 23.7, 0], this.materials.metal, 12);
+    const lantern = this.box(lighthouse, "Lantern glazing core", [5.6, 3.3, 5.6], [0, 25.4, 0], this.materials.glass);
+    const frame = new T.Group();
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2;
+      const mullion = this.box(frame, "Lantern iron mullion", [.16, 3.4, 5.7], [Math.sin(a) * 2.72, 25.4, Math.cos(a) * 2.72], this.materials.metal);
+      mullion.rotation.y = a;
+    }
+    lighthouse.add(frame);
+    this.cylinder(lighthouse, "Lantern roof eave", 3.5, 3.9, .35, [0, 27.2, 0], this.materials.woodDark, 12);
+    const roof = new T.Mesh(new T.ConeGeometry(3.8, 3.6, 12), this.materials.roof);
+    roof.position.y = 29.1; roof.castShadow = true; lighthouse.add(roof);
+    const beacon = new T.PointLight("#f4c88a", 38, 110, 2); beacon.position.set(0, 25.4, 0); lighthouse.add(beacon);
+    lighthouse.position.set(lx, ly, lz); lighthouse.rotation.y = .18;
+    this.add(lighthouse, lx, lz);
+
+    // Weathered timber-and-plaster survivor lodge: layered sill, frame, openings,
+    // separate shutters, rafters, roof boards and stone chimney.
+    const hx = -15, hz = 18, hy = terrainHeight(hx, hz);
+    const house = new T.Group(); house.name = "Survivor lodge · modular timber and lime plaster";
+    this.box(house, "Raised stone plinth", [13.2, 1, 9.2], [0, .5, 0], this.materials.stone);
+    this.box(house, "Lime plaster wall mass", [12, 5.3, 8], [0, 3.65, 0], this.materials.plaster);
+    for (const x of [-5.75, 5.75]) for (const z of [-3.8, 3.8]) this.box(house, "Structural oak corner post", [.42, 5.8, .42], [x, 3.9, z], this.materials.wood);
+    for (const y of [1.25, 5.9]) this.box(house, "Continuous timber wall plate", [12.8, .28, .35], [0, y, 4.05], this.materials.woodDark);
+    for (const x of [-3.8, 3.8]) {
+      this.box(house, "Deep-set window recess", [2.2, 2.1, .22], [x, 3.8, 4.08], this.materials.woodDark);
+      this.box(house, "Dusty window glass", [1.72, 1.65, .08], [x, 3.8, 4.2], this.materials.glass);
+      for (const side of [-1, 1]) this.box(house, "Operable wooden shutter", [.72, 1.95, .16], [x + side * 1.25, 3.8, 4.28], this.materials.wood);
+      this.box(house, "Window lintel", [2.5, .2, .3], [x, 4.95, 4.24], this.materials.woodDark);
+      this.box(house, "Stone window sill", [2.55, .22, .5], [x, 2.7, 4.22], this.materials.stone);
+    }
+    this.box(house, "Recessed front door", [1.65, 3.3, .22], [0, 2.7, 4.1], this.materials.woodDark);
+    this.box(house, "Door leaf", [1.35, 3.05, .12], [0, 2.7, 4.25], this.materials.wood);
+    this.cylinder(house, "Door iron handle", .09, .09, .08, [.48, 2.8, 4.34], this.materials.metal, 8).rotation.x = Math.PI / 2;
+    this.makeGableRoof(house, 0, 6.25, 0, 13.2, 5.3, 2.6);
+    for (let x = -5; x <= 5; x += 2.5) {
+      const rafter = this.box(house, "Exposed roof rafter", [.18, .2, 6.5], [x, 7.35, 0], this.materials.woodDark);
+      rafter.rotation.x = 0;
+    }
+    const chimney = this.box(house, "Stone chimney stack", [1.25, 5.2, 1.35], [4.1, 9, -1.8], this.materials.stone);
+    this.box(house, "Chimney cap", [1.7, .25, 1.8], [4.1, 11.7, -1.8], this.materials.stone);
+    house.position.set(hx, hy, hz); house.rotation.y = -.18;
+    this.add(house, hx, hz);
+
+    // Lighthouse keeper's outbuilding and bridge approach, built from the same kit.
+    const shed = new T.Group(); shed.name = "Lighthouse keeper's store";
+    this.box(shed, "Stone store foundation", [8, .8, 6], [0, .4, 0], this.materials.stone);
+    this.box(shed, "Timber store walls", [7.3, 3.5, 5.3], [0, 2.5, 0], this.materials.wood);
+    this.box(shed, "Store front dark opening", [2.3, 2.7, .15], [0, 2.2, 2.68], this.materials.woodDark);
+    this.makeGableRoof(shed, 0, 4.25, 0, 8, 3.6, 1.8);
+    shed.position.set(44, terrainHeight(44, -14), -14); shed.rotation.y = .2;
+    this.add(shed, 44, -14);
+
+    // A physically readable stone-and-timber bridge linking the mainland to the lighthouse rock.
+    const bridge = new T.Group(); bridge.name = "Lighthouse causeway bridge";
+    for (let i = 0; i < 13; i++) {
+      const z = 10 - i * 4.1;
+      const deck = this.box(bridge, "Individual weathered bridge deck plank", [7.4, .35, 3.9], [0, 0, z], i % 3 ? this.materials.wood : this.materials.woodDark);
+      deck.rotation.y = (hash(i, 2) - .5) * .025;
+      if (i % 3 === 0) for (const x of [-3.2, 3.2]) {
+        this.box(bridge, "Bridge post", [.35, 1.8, .35], [x, .85, z], this.materials.woodDark);
+      }
+    }
+    for (const x of [-3.2, 3.2]) {
+      const rail = this.box(bridge, "Bridge handrail", [.3, .28, 52], [x, 1.55, -14], this.materials.wood);
+      rail.rotation.z = 0;
+    }
+    bridge.position.set(40, -0.15, 12); bridge.rotation.y = -.15;
+    this.add(bridge, 40, 12);
+  }
+
+  buildVegetation() {
+    const T = this.THREE;
+    const treeGeo = new T.ConeGeometry(1, 1, 7, 2);
+    const trunkGeo = new T.CylinderGeometry(.22, .48, 1, 7);
+    const canopy = new T.InstancedMesh(treeGeo, this.materials.leaf, 310);
+    const trunks = new T.InstancedMesh(trunkGeo, this.materials.bark, 310);
+    const dummy = new T.Object3D(); let count = 0;
+    for (let i = 0; i < 310; i++) {
+      const x = (hash(i, 3, 11) - .5) * 130, z = (hash(i, 9, 17) - .5) * 130;
+      const d = Math.hypot(x, z);
+      if (d > 60 || (x > -25 && x < 2 && z > 5 && z < 31) || (x > 28 && z > -34 && z < 18)) continue;
+      const y = terrainHeight(x, z), scale = 4.5 + hash(i, 2) * 7;
+      dummy.position.set(x, y + scale * .62, z);
+      dummy.scale.set(scale * (.7 + hash(i, 5) * .5), scale * (1.1 + hash(i, 6) * .5), scale * (.7 + hash(i, 8) * .5));
+      dummy.rotation.set((hash(i, 1) - .5) * .12, hash(i, 4) * Math.PI * 2, (hash(i, 7) - .5) * .12);
+      dummy.updateMatrix(); canopy.setMatrixAt(count, dummy.matrix);
+      dummy.position.set(x, y + scale * .2, z); dummy.scale.setScalar(scale * .12); dummy.rotation.set(0, hash(i, 4), 0);
+      dummy.updateMatrix(); trunks.setMatrixAt(count, dummy.matrix); count++;
+    }
+    canopy.count = trunks.count = count; canopy.castShadow = true; canopy.receiveShadow = true;
+    trunks.castShadow = true; trunks.receiveShadow = true;
+    this.add(canopy, 0, 0); this.add(trunks, 0, 0);
+
+    // Fern rosettes and coarse grasses, instanced to preserve the ground silhouette without draw-call explosion.
+    const fernGeo = new T.ConeGeometry(.34, 1.8, 5, 1);
+    const ferns = new T.InstancedMesh(fernGeo, this.materials.leafLight, 680);
+    const g = new T.Object3D();
+    for (let i = 0; i < 680; i++) {
+      const x = (hash(i, 12, 23) - .5) * 118, z = (hash(i, 19, 31) - .5) * 118;
+      if (Math.hypot(x, z) > 60) continue;
+      const y = terrainHeight(x, z), s = .35 + hash(i, 7) * .85;
+      g.position.set(x, y + .55 * s, z); g.scale.set(s, s, s); g.rotation.set(.1, hash(i, 5) * 6.28, -.15);
+      g.updateMatrix(); ferns.setMatrixAt(i, g.matrix);
+    }
+    ferns.castShadow = true; this.add(ferns, 0, 0);
+
+    // Mangrove roots along the eastern tidal edge.
+    for (let i = 0; i < 19; i++) {
+      const x = 48 + hash(i, 1) * 9, z = -34 + i * 3.2, y = terrainHeight(x, z);
+      const root = new T.Mesh(new T.CylinderGeometry(.08, .24, 4.2, 6), this.materials.bark);
+      root.position.set(x, y + 1.7, z); root.rotation.z = -.42 + hash(i, 4) * .8; root.castShadow = true;
+      this.add(root, x, z);
+    }
+  }
+
+  buildCampLife() {
+    const T = this.THREE;
+    // Campfire ring, individual stones, split logs, glowing coals and warm local light.
+    const camp = new T.Group(); camp.name = "Survivor campfire and lived-in camp";
+    for (let i = 0; i < 12; i++) {
+      const a = i / 12 * Math.PI * 2;
+      const stone = new T.Mesh(new T.DodecahedronGeometry(.5, 0), this.materials.stone);
+      stone.position.set(Math.cos(a) * 2.1, .24, Math.sin(a) * 2.1); stone.scale.set(1.1, .65, .85); camp.add(stone);
+    }
+    for (let i = 0; i < 4; i++) {
+      const log = this.box(camp, "Split firewood log", [2.4, .22, .28], [0, .35, 0], this.materials.woodDark);
+      log.rotation.y = i * Math.PI / 4;
+    }
+    const flameMat = new T.MeshBasicMaterial({ color: "#ff9b45" });
+    const flame = new T.Mesh(new T.ConeGeometry(.55, 2.2, 7), flameMat); flame.position.y = 1.45; camp.add(flame);
+    const ember = new T.Mesh(new T.SphereGeometry(.5, 10, 8), new T.MeshBasicMaterial({ color: "#ffce73" }));
+    ember.scale.set(1.1, .24, 1.1); ember.position.y = .55; camp.add(ember);
+    const fire = new T.PointLight("#ff9b55", 17, 24, 2); fire.position.y = 2.2; camp.add(fire);
+    camp.position.set(-7, terrainHeight(-7, 26), 26); this.add(camp, -7, 26);
+
+    // Bedroll, stacked supplies, drying rack and rain-caught canvas.
+    const props = new T.Group(); props.name = "Camp survival props";
+    this.box(props, "Raised bedroll frame", [3.8, .24, 2.2], [0, .6, 0], this.materials.wood);
+    this.box(props, "Worn canvas bedroll", [3.5, .22, 1.9], [0, .83, 0], this.materials.linen);
+    for (let i = 0; i < 3; i++) {
+      const crate = this.box(props, "Handmade supply crate", [1.25, 1.1, 1.1], [3.1 + (i % 2) * .2, .55 + i * .08, -1 + i * 1.15], this.materials.wood);
+      crate.rotation.y = i * .13;
+    }
+    for (let x of [-2.8, 2.8]) this.cylinder(props, "Drying rack upright", .09, .13, 3.8, [x, 1.9, -3.2], this.materials.wood, 7);
+    this.box(props, "Drying rack crossbar", [6, .12, .12], [0, 3.4, -3.2], this.materials.wood);
+    props.position.set(-11, terrainHeight(-11, 21), 21); props.rotation.y = .4; this.add(props, -11, 21);
+
+    // Two survivors with weighted stances and breathing, not mannequin primitives.
+    this.characters = [];
+    const makePerson = (x, z, pose) => {
+      const person = new T.Group(); person.name = "Survivor · animated camp inhabitant";
+      const skin = new T.MeshStandardMaterial({ color: "#986e53", roughness: .88 });
+      const shirt = new T.MeshStandardMaterial({ color: pose === "sit" ? "#77745c" : "#a58b68", roughness: 1 });
+      const trousers = new T.MeshStandardMaterial({ color: "#45473e", roughness: 1 });
+      const boot = new T.MeshStandardMaterial({ color: "#292b27", roughness: .9 });
+      const torso = new T.Mesh(new T.CapsuleGeometry(.34, .72, 5, 8), shirt); torso.position.y = 1.45; torso.castShadow = true; person.add(torso);
+      const head = new T.Mesh(new T.SphereGeometry(.25, 12, 10), skin); head.position.set(0, 2.18, .02); head.scale.set(.9, 1.1, .92); person.add(head);
+      const hair = new T.Mesh(new T.SphereGeometry(.26, 10, 8), this.materials.woodDark); hair.position.set(0, 2.31, -.04); hair.scale.set(1, .62, 1); person.add(hair);
+      const limbs = [];
+      for (const side of [-1, 1]) {
+        const upper = new T.Mesh(new T.CapsuleGeometry(.13, .48, 4, 7), shirt);
+        upper.position.set(side * .46, 1.55, 0); upper.rotation.z = side * -.16; person.add(upper);
+        const lower = new T.Mesh(new T.CapsuleGeometry(.105, .45, 4, 7), trousers);
+        lower.position.set(side * .18, .53, pose === "sit" ? .28 : 0); lower.rotation.z = side * .04; person.add(lower);
+        const foot = new T.Mesh(new T.BoxGeometry(.23, .14, .42), boot); foot.position.set(side * .18, .12, .12); person.add(foot);
+        limbs.push({ upper, lower, side });
+      }
+      if (pose === "sit") {
+        person.rotation.x = -.08; torso.position.y = 1.28; head.position.y = 2.02;
+        limbs.forEach((l) => { l.lower.position.y = .35; l.lower.rotation.x = -1.05; l.upper.rotation.z = l.side * -.4; });
+        person.position.set(x, terrainHeight(x, z), z); person.rotation.y = -.65;
+      } else {
+        person.position.set(x, terrainHeight(x, z), z); person.rotation.y = .8;
+        limbs.forEach((l) => { l.lower.rotation.x = -.08; });
+      }
+      person.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      this.add(person, x, z);
+      this.characters.push({ person, torso, head, limbs, phase: hash(x, z) * 6.28, pose });
+    };
+    makePerson(-4.5, 19, "sit"); makePerson(-19, 25, "stand");
+  }
+
+  buildWreck() {
+    const T = this.THREE;
+    const wreck = new T.Group(); wreck.name = "Aircraft wreck · corroded fuselage and broken wing";
+    const fuselage = new T.Mesh(new T.CylinderGeometry(1.2, 1.45, 15, 12, 1, true), this.materials.metal);
+    fuselage.rotation.z = Math.PI / 2; fuselage.position.y = 2.5; fuselage.castShadow = true; wreck.add(fuselage);
+    const nose = new T.Mesh(new T.SphereGeometry(1.3, 12, 8), this.materials.rust);
+    nose.scale.set(1.2, .8, .8); nose.position.set(8, 2.5, 0); wreck.add(nose);
+    const tail = new T.Mesh(new T.BoxGeometry(3.5, .22, 5), this.materials.rust);
+    tail.position.set(-7, 4.1, 0); tail.rotation.z = -.22; wreck.add(tail);
+    const wing = new T.Mesh(new T.BoxGeometry(4, .18, 22), this.materials.metal);
+    wing.position.set(0, 2.8, 1.4); wing.rotation.x = .1; wing.rotation.z = -.18; wreck.add(wing);
+    const broken = new T.Mesh(new T.BoxGeometry(3.2, .16, 8), this.materials.rust);
+    broken.position.set(1.7, 2.6, 12); broken.rotation.set(.4, .3, -.5); wreck.add(broken);
+    for (let i = 0; i < 8; i++) {
+      const rib = new T.Mesh(new T.TorusGeometry(1.25, .08, 5, 12, Math.PI * 1.1), this.materials.rust);
+      rib.rotation.z = Math.PI / 2; rib.position.set(-5 + i * 1.35, 2.5, 0); wreck.add(rib);
+    }
+    for (let i = 0; i < 5; i++) {
+      const shard = new T.Mesh(new T.BoxGeometry(.22, .18, 2 + hash(i, 4) * 3), this.materials.rust);
+      shard.position.set(-8 + i * 3, 1.5, 5 + hash(i, 2) * 7); shard.rotation.set(hash(i, 3), hash(i, 5), hash(i, 1)); wreck.add(shard);
+    }
+    wreck.position.set(-38, terrainHeight(-38, -8) + .1, -8); wreck.rotation.y = -.42; wreck.rotation.z = -.08;
+    wreck.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    this.add(wreck, -38, -8);
+  }
+
+  buildWaterDetails() {
+    const T = this.THREE;
+    // Shore foam is a broken, irregular ring rather than a perfect outline.
+    const foamMat = new T.MeshBasicMaterial({ color: "#c4d6c8", transparent: true, opacity: .34, side: T.DoubleSide });
+    for (let i = 0; i < 110; i++) {
+      const a = i / 110 * Math.PI * 2, r = 62 + hash(i, 2) * 3;
+      const patch = new T.Mesh(new T.RingGeometry(.45, 1.3 + hash(i, 4) * 1.8, 9), foamMat);
+      patch.rotation.x = -Math.PI / 2; patch.position.set(Math.cos(a) * r, -.94, Math.sin(a) * r);
+      patch.scale.set(1.1 + hash(i, 7), .45 + hash(i, 9) * .5, 1);
+      this.add(patch, patch.position.x, patch.position.z);
+    }
+    // Underwater rocks and sparse seagrass visible through the shallow shelf.
+    for (let i = 0; i < 85; i++) {
+      const a = hash(i, 1) * Math.PI * 2, r = 70 + hash(i, 3) * 23;
+      const x = Math.cos(a) * r, z = Math.sin(a) * r;
+      const rock = new T.Mesh(new T.IcosahedronGeometry(1, 1), this.materials.waterBed);
+      rock.position.set(x, -3.6 + hash(i, 5) * 1.3, z);
+      rock.scale.set(1 + hash(i, 6) * 2.4, .45 + hash(i, 8), 1.2 + hash(i, 4) * 2);
+      rock.rotation.y = a; this.add(rock, x, z);
+    }
+  }
+
+  buildAtmosphere() {
+    const T = this.THREE;
+    const dustMat = new T.PointsMaterial({ color: "#d7c49c", size: .22, transparent: true, opacity: .28, sizeAttenuation: true, depthWrite: false });
+    const positions = [];
+    for (let i = 0; i < 420; i++) {
+      const x = (hash(i, 2) - .5) * 110, z = (hash(i, 8) - .5) * 110;
+      positions.push(x, terrainHeight(x, z) + 1 + hash(i, 9) * 13, z);
+    }
+    const geo = new T.BufferGeometry(); geo.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
+    const dust = new T.Points(geo, dustMat); dust.name = "Sunlit airborne pollen and mist"; this.add(dust, 0, 0);
+    this.dust = dust;
+    // Low-density god-ray cards, placed only where the canopy opens.
+    const rayMat = new T.MeshBasicMaterial({ color: "#f4d7a3", transparent: true, opacity: .055, side: T.DoubleSide, depthWrite: false });
+    for (let i = 0; i < 7; i++) {
+      const ray = new T.Mesh(new T.PlaneGeometry(2.2 + i * .4, 30), rayMat);
+      ray.position.set(-22 + i * 7, 13, -5 - i * 3); ray.rotation.z = -.28; ray.rotation.y = -.2;
+      this.add(ray, ray.position.x, ray.position.z);
+    }
+  }
+
+  update(delta, camera) {
+    this.clock += delta;
+    const T = this.THREE;
+    // Frustum + distance based cell visibility. Near cells stay detailed; far cells are culled.
+    const frustum = new T.Frustum();
+    const matrix = new T.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    frustum.setFromProjectionMatrix(matrix);
+    const cx = camera.position.x, cz = camera.position.z;
+    for (const cell of this.cells.values()) {
+      const x = (cell.x + .5) * this.cellSize, z = (cell.z + .5) * this.cellSize;
+      const dist = Math.hypot(cx - x, cz - z);
+      const sphere = new T.Sphere(new T.Vector3(x, 4, z), 49);
+      cell.group.visible = dist < 245 && (dist < 85 || frustum.intersectsSphere(sphere));
+    }
+    for (const c of this.characters) {
+      const t = this.clock + c.phase;
+      c.torso.position.y = (c.pose === "sit" ? 1.28 : 1.45) + Math.sin(t * 1.45) * .018;
+      c.head.rotation.y = Math.sin(t * .31) * .12;
+      c.head.rotation.z = Math.sin(t * .53) * .025;
+      if (c.pose === "stand") {
+        c.limbs[0].upper.rotation.z = -.16 + Math.sin(t * .7) * .035;
+        c.limbs[1].upper.rotation.z = .16 + Math.sin(t * .7 + 1.4) * .035;
+      }
+    }
+    if (this.dust) this.dust.rotation.y = this.clock * .006;
+  }
+}
