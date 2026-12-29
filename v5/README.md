@@ -40,6 +40,10 @@ The world should feel coherent and explorable. Landmarks, watercourses, vegetati
 - Profile on the target laptop and keep performance scalable.
 - Do not deploy V5 without explicit approval.
 
+## World construction and rendering direction
+
+The full V5 production direction is defined in [World Construction & Rendering Bible](./docs/world-construction-rendering-bible.md). It covers map-driven spatial cells and draw-call budgets, hard-surface modular architecture, procedural building grammars, physically grounded material variation, depth-aware water and underwater caustics, hybrid GI, selective volumetrics, emissive time-of-day lighting, and natural human/animal anatomy, poses and behaviour. These are core world requirements, not optional polish.
+
 ## V5 rendering implementation
 
 The first Three.js + GLSL rendering subsystem now lives in [v5/three-glsl](./three-glsl/README.md). It contains a reusable GPU water module and an isolated interactive test scene. The module uses a ping-pong half-float wave field, pointer-driven impulses, displaced geometry, Fresnel lighting and procedural foam. It does not replace the V4 renderer, alter the V4 scene, or deploy anything.
