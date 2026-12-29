@@ -193,7 +193,7 @@ export class CellWorld {
     chart.rotation.y = -.06;
     const compass = this.cylinder(table, "Brass navigation compass", .24, .24, .07, [1.35, 1.72, -.55], this.materials.rust, 16);
     this.cylinder(table, "Compass glass", .19, .19, .025, [1.35, 1.77, -.55], this.materials.glass, 16);
-    this.add(table, 140, -15); table.position.set(-1.3, 0, -1.8);
+    bunker.add(table); table.position.set(-1.3, 0, -1.8);
     // Shelving and supplies tell the story of a refuge maintained for years.
     for (const x of [-6.45, 6.45]) {
       for (const y of [1.2, 2.55, 3.9]) this.box(bunker, "Bolted steel storage shelf", [.72, .12, 3.7], [x, y, -1.2], this.materials.metal, .025);
