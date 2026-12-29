@@ -27,6 +27,7 @@ const terrainHeight = (x, z) => {
   const peak = Math.max(0, 1 - Math.sqrt((x + 19) ** 2 + (z + 28) ** 2) / 34) ** 2 * 18;
   return (1.5 + hills + ridge + peak) * edge - 7.5 * (1 - edge);
 };
+export const sampleTerrainHeight = terrainHeight;
 
 function makeHeightTexture() {
   const canvas = document.createElement("canvas");
