@@ -113,6 +113,7 @@ export class CellWorld {
     this.buildArchitecture();
     this.buildVegetation();
     this.buildCampLife();
+    this.buildWildlife();
     this.buildWreck();
     this.buildWaterDetails();
     this.buildAtmosphere();
@@ -322,14 +323,15 @@ export class CellWorld {
     // Fern rosettes and coarse grasses, instanced to preserve the ground silhouette without draw-call explosion.
     const fernGeo = new T.ConeGeometry(.34, 1.8, 5, 1);
     const ferns = new T.InstancedMesh(fernGeo, this.materials.leafLight, 680);
-    const g = new T.Object3D();
+    const g = new T.Object3D(); let fernCount = 0;
     for (let i = 0; i < 680; i++) {
       const x = (hash(i, 12, 23) - .5) * 118, z = (hash(i, 19, 31) - .5) * 118;
       if (Math.hypot(x, z) > 60) continue;
       const y = terrainHeight(x, z), s = .35 + hash(i, 7) * .85;
       g.position.set(x, y + .55 * s, z); g.scale.set(s, s, s); g.rotation.set(.1, hash(i, 5) * 6.28, -.15);
-      g.updateMatrix(); ferns.setMatrixAt(i, g.matrix);
+      g.updateMatrix(); ferns.setMatrixAt(fernCount++, g.matrix);
     }
+    ferns.count = fernCount;
     ferns.castShadow = true; this.add(ferns, 0, 0);
 
     // Mangrove roots along the eastern tidal edge.
