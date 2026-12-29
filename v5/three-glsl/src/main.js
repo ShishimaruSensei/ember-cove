@@ -117,7 +117,11 @@ function createWave(event) {
     const islet = WORLD_MAP.landmarks.lighthouseIslet;
     const isletDistance = Math.hypot(point.x - islet.x, point.z - islet.z);
     const bridge = WORLD_MAP.landmarks.lighthouseBridge;
-    const a = new THREE.Vector2(65, 48), b = new THREE.Vector2(92, -10), p = new THREE.Vector2(point.x, point.z);
+    const halfLength = bridge.length * .5;
+    const dx = Math.sin(bridge.yaw) * halfLength, dz = Math.cos(bridge.yaw) * halfLength;
+    const a = new THREE.Vector2(bridge.x + dx, bridge.z + dz);
+    const b = new THREE.Vector2(bridge.x - dx, bridge.z - dz);
+    const p = new THREE.Vector2(point.x, point.z);
     const ab = b.clone().sub(a);
     const t = THREE.MathUtils.clamp(p.clone().sub(a).dot(ab) / ab.lengthSq(), 0, 1);
     const bridgeDistance = p.distanceTo(a.addScaledVector(ab, t));
