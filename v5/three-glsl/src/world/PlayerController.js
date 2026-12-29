@@ -28,7 +28,7 @@ export class PlayerController {
       { x: 140, z: -10.2, radius: 3.1, label: "Return to lighthouse", message: "Salt air and the beacon are waiting above.", action: "leave-bunker" },
       { x: 140, z: -18, radius: 3.2, label: "Sealed lower bulkhead", message: "A heavy lower hatch is sealed from this side. Old warning marks have been scratched into the plate. Whatever lies below was deliberately shut away." },
       { x: 13, z: 48, radius: 5.2, label: "Ancient cave entrance", message: "The broken sanctuary stones frame a dark passage beneath the jungle. Cold air moves out of the rock, carrying the smell of wet stone.", action: "enter-cave" },
-      { x: 150, z: 66, radius: 3.1, label: "Return to jungle ruins", message: "You climb back toward the broken sanctuary and the jungle canopy.", action: "leave-cave" },
+      { x: 150, z: 66.2, radius: 1.7, label: "Return to jungle ruins", message: "You climb back toward the broken sanctuary and the jungle canopy.", action: "leave-cave" },
       { x: 152, z: 59, radius: 3.4, label: "Cavern serpent", message: "A thick serpent lifts its head from the shrine stones. Its tongue tastes the air. It is guarding the tablet, not fleeing from you." },
       { x: 150, z: 54.5, radius: 3.2, label: "Ancient serpent tablet", message: "The tablet depicts a serpent wrapped around a mountain spring. Beneath it, a sequence of carved marks points toward water flowing under the stone." }
     ];
@@ -234,7 +234,7 @@ export class PlayerController {
     if (action === "enter-cave") {
       this.caveReturnPosition.set(13, this.groundAt(13, 54), 54);
       this.inCave = true;
-      this.position.set(150, 0, 66);
+      this.position.set(150, 0, 64.2);
       this.root.position.copy(this.position);
       this.yaw = 0;
     } else if (action === "leave-cave") {
