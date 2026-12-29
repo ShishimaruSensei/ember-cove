@@ -358,7 +358,8 @@ export class CellWorld {
     const flame = new T.Mesh(new T.ConeGeometry(.55, 2.2, 7), flameMat); flame.position.y = 1.45; camp.add(flame);
     const ember = new T.Mesh(new T.SphereGeometry(.5, 10, 8), new T.MeshBasicMaterial({ color: "#ffce73" }));
     ember.scale.set(1.1, .24, 1.1); ember.position.y = .55; camp.add(ember);
-    const fire = new T.PointLight("#ff9b55", 17, 24, 2); fire.position.y = 2.2; camp.add(fire);\n    this.fireFlame = flame; this.fireLight = fire; this.fireEmber = ember;
+    const fire = new T.PointLight("#ff9b55", 17, 24, 2); fire.position.y = 2.2; camp.add(fire);
+    this.fireFlame = flame; this.fireLight = fire; this.fireEmber = ember;
     camp.position.set(-7, terrainHeight(-7, 26), 26); this.add(camp, -7, 26);
 
     // Bedroll, stacked supplies, drying rack and rain-caught canvas.
@@ -528,7 +529,19 @@ export class CellWorld {
 
   buildWaterDetails() {
     const T = this.THREE;
-    // Moving underwater caustics: a refracted light network fades with water depth.\n    const causticsMaterial = new T.ShaderMaterial({\n      uniforms: { uTime: { value: 0 } },\n      vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",\n      fragmentShader: causticsFragmentShader, transparent: true, depthWrite: false,\n      blending: T.AdditiveBlending, side: T.DoubleSide\n    });\n    const caustics = new T.Mesh(new T.PlaneGeometry(220, 220, 1, 1), causticsMaterial);\n    caustics.rotation.x = -Math.PI / 2; caustics.position.y = -4.86;\n    caustics.name = "Animated underwater caustics · depth attenuated";\n    this.add(caustics, 0, 0); this.causticsMaterial = causticsMaterial;\n\n    // Shore foam is a broken, irregular ring rather than a perfect outline.
+    // Moving underwater caustics: a refracted light network fades with water depth.
+    const causticsMaterial = new T.ShaderMaterial({
+      uniforms: { uTime: { value: 0 } },
+      vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
+      fragmentShader: causticsFragmentShader, transparent: true, depthWrite: false,
+      blending: T.AdditiveBlending, side: T.DoubleSide
+    });
+    const caustics = new T.Mesh(new T.PlaneGeometry(220, 220, 1, 1), causticsMaterial);
+    caustics.rotation.x = -Math.PI / 2; caustics.position.y = -4.86;
+    caustics.name = "Animated underwater caustics · depth attenuated";
+    this.add(caustics, 0, 0); this.causticsMaterial = causticsMaterial;
+
+    // Shore foam is a broken, irregular ring rather than a perfect outline.
     const foamMat = new T.MeshBasicMaterial({ color: "#c4d6c8", transparent: true, opacity: .34, side: T.DoubleSide });
     for (let i = 0; i < 110; i++) {
       const a = i / 110 * Math.PI * 2, r = 62 + hash(i, 2) * 3;
@@ -582,7 +595,27 @@ export class CellWorld {
       const sphere = new T.Sphere(new T.Vector3(x, 4, z), cell.x === 0 && cell.z === 0 ? 112 : 58);
       cell.group.visible = dist < 245 && (dist < 85 || frustum.intersectsSphere(sphere));
     }
-    if (this.fireFlame) {\n      const flicker = 1 + Math.sin(this.clock * 13) * .11 + Math.sin(this.clock * 21) * .06;\n      this.fireFlame.scale.set(flicker, .85 + flicker * .2, flicker);\n      this.fireLight.intensity = 14 + Math.sin(this.clock * 17) * 2.5;\n      this.fireEmber.material.opacity = .82 + Math.sin(this.clock * 8) * .12;\n    }\n    for (const lizard of this.lizards || []) {\n      const t = this.clock * .85 + lizard.phase;\n      lizard.head.rotation.y = Math.sin(t * .43) * .18;\n      lizard.animal.position.y = lizard.base.y + Math.sin(t * 1.7) * .018;\n      for (const leg of lizard.legs) {\n        const stride = Math.sin(t * 2.2 + leg.phase);\n        leg.upper.rotation.z = stride * .18;\n        leg.foot.rotation.z = -.12 - stride * .12;\n      }\n    }\n    if (this.snake) {\n      this.snake.head.rotation.y = Math.sin(this.clock * .48) * .16;\n      this.snake.head.position.y = .24 + Math.sin(this.clock * 1.1) * .045;\n    }\n    for (const c of this.characters) {
+    if (this.fireFlame) {
+      const flicker = 1 + Math.sin(this.clock * 13) * .11 + Math.sin(this.clock * 21) * .06;
+      this.fireFlame.scale.set(flicker, .85 + flicker * .2, flicker);
+      this.fireLight.intensity = 14 + Math.sin(this.clock * 17) * 2.5;
+      this.fireEmber.material.opacity = .82 + Math.sin(this.clock * 8) * .12;
+    }
+    for (const lizard of this.lizards || []) {
+      const t = this.clock * .85 + lizard.phase;
+      lizard.head.rotation.y = Math.sin(t * .43) * .18;
+      lizard.animal.position.y = lizard.base.y + Math.sin(t * 1.7) * .018;
+      for (const leg of lizard.legs) {
+        const stride = Math.sin(t * 2.2 + leg.phase);
+        leg.upper.rotation.z = stride * .18;
+        leg.foot.rotation.z = -.12 - stride * .12;
+      }
+    }
+    if (this.snake) {
+      this.snake.head.rotation.y = Math.sin(this.clock * .48) * .16;
+      this.snake.head.position.y = .24 + Math.sin(this.clock * 1.1) * .045;
+    }
+    for (const c of this.characters) {
       const t = this.clock + c.phase;
       c.torso.position.y = (c.pose === "sit" ? 1.28 : 1.45) + Math.sin(t * 1.45) * .018;
       c.head.rotation.y = Math.sin(t * .31) * .12;
@@ -592,6 +625,7 @@ export class CellWorld {
         c.limbs[1].upper.rotation.z = .16 + Math.sin(t * .7 + 1.4) * .035;
       }
     }
-    if (this.dust) this.dust.rotation.y = this.clock * .006;\n    if (this.causticsMaterial) this.causticsMaterial.uniforms.uTime.value = this.clock;
+    if (this.dust) this.dust.rotation.y = this.clock * .006;
+    if (this.causticsMaterial) this.causticsMaterial.uniforms.uTime.value = this.clock;
   }
 }
