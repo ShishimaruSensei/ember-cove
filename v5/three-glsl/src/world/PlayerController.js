@@ -218,12 +218,12 @@ export class PlayerController {
       this.inBunker = true;
       this.position.set(140, 0, -15);
       this.root.position.copy(this.position);
-      this.yaw = 0;
+      this.yaw = Math.PI;
     } else if (action === "leave-bunker") {
       this.inBunker = false;
       this.position.copy(this.returnPosition);
       this.root.position.copy(this.position);
-      this.yaw = Math.PI;
+      this.yaw = 0.86;
     }
     this.interactionMessage.textContent = message;
     this.messageUntil = performance.now() + 5200;
