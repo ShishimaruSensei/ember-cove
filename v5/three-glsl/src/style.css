@@ -59,3 +59,12 @@ input[type="range"] { width: 100%; accent-color: #d8a77a; cursor: pointer; }
   .touch-pad { right: 18px; bottom: 82px; width: 108px; height: 108px; }
   .look-hint { right: 18px; bottom: 198px; }
 }
+
+.interaction-hint { position: fixed; z-index: 4; left: 50%; bottom: 58px; transform: translate(-50%, 12px); width: min(420px, calc(100vw - 36px)); padding: 13px 16px; border: 1px solid rgba(220,235,230,.2); border-radius: 10px; background: rgba(10,22,28,.78); backdrop-filter: blur(14px); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+.interaction-hint.available { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.interaction-hint span { display: block; margin-bottom: 7px; color: #d9b18b; font: 9px "DM Mono", monospace; letter-spacing: .14em; }
+.interaction-hint button { border: 1px solid rgba(218,231,225,.34); border-radius: 5px; padding: 7px 10px; color: #edf2e9; background: rgba(203,220,204,.12); font: 9px "DM Mono", monospace; letter-spacing: .1em; cursor: pointer; }
+.interaction-hint button:disabled { opacity: .45; cursor: default; }
+.interaction-hint p { display: none; margin: 9px 0 0; color: rgba(230,239,231,.78); font-size: 11px; line-height: 1.55; }
+.interaction-hint.message-visible p { display: block; }
+@media (max-width: 650px) { .interaction-hint { bottom: 205px; width: min(360px, calc(100vw - 32px)); } }
