@@ -1,0 +1,49 @@
+:root {
+  font-family: "Manrope", system-ui, sans-serif;
+  color: #e8f0ef;
+  background: #101b24;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box; }
+html, body, #app { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+body { min-width: 320px; }
+#viewport { position: fixed; inset: 0; }
+#viewport canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+#app::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(7,15,21,.48), transparent 27%, transparent 66%, rgba(7,15,21,.35));
+}
+.hud { position: fixed; z-index: 2; }
+.hud-top { top: 28px; left: 32px; right: 32px; display: flex; align-items: center; justify-content: space-between; }
+.brand { display: flex; gap: 13px; align-items: center; }
+.brand-mark { width: 34px; height: 34px; border: 1px solid rgba(207,229,225,.65); border-radius: 50%; position: relative; }
+.brand-mark::before, .brand-mark::after { content: ""; position: absolute; background: #d7a77a; }
+.brand-mark::before { width: 1px; height: 22px; top: 5px; left: 16px; }
+.brand-mark::after { height: 1px; width: 22px; top: 16px; left: 5px; }
+.eyebrow { margin: 0 0 5px; color: #a9c1c1; font: 500 9px/1.4 "DM Mono", monospace; letter-spacing: .18em; }
+h1 { margin: 0; font-size: 20px; line-height: 1.1; font-weight: 600; letter-spacing: -.04em; }
+.status { display: flex; align-items: center; gap: 9px; color: rgba(223,238,235,.72); font: 10px "DM Mono", monospace; letter-spacing: .1em; }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: #8bc7a5; box-shadow: 0 0 12px #8bc7a5; }
+.panel { top: 50%; left: 32px; transform: translateY(-42%); width: min(290px, calc(100vw - 48px)); padding: 21px; border: 1px solid rgba(205,225,222,.17); border-radius: 12px; background: rgba(12,25,33,.72); backdrop-filter: blur(16px); box-shadow: 0 18px 60px rgba(0,0,0,.18); }
+.panel h2 { margin: 0 0 8px; font-size: 21px; letter-spacing: -.04em; font-weight: 600; }
+.description { margin: 0 0 22px; color: rgba(220,235,232,.68); font-size: 12px; line-height: 1.65; }
+label { display: flex; justify-content: space-between; margin-bottom: 10px; color: #d7e4e1; font-size: 11px; }
+output { color: #d8a77a; font-family: "DM Mono", monospace; }
+input[type="range"] { width: 100%; accent-color: #d8a77a; cursor: pointer; }
+.readout { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(205,225,222,.12); font: 9px "DM Mono", monospace; letter-spacing: .08em; color: rgba(202,222,219,.52); }
+.readout strong { color: rgba(225,238,235,.86); font-weight: 400; }
+.hud-bottom { left: 32px; right: 32px; bottom: 22px; display: flex; justify-content: space-between; color: rgba(218,233,230,.48); font: 9px "DM Mono", monospace; letter-spacing: .12em; }
+#loading { position: fixed; z-index: 4; left: 50%; top: 50%; transform: translate(-50%,-50%); color: #d9e8e4; font: 10px "DM Mono", monospace; letter-spacing: .18em; transition: opacity .4s; }
+#loading.hidden { opacity: 0; pointer-events: none; }
+@media (max-width: 650px) {
+  .hud-top { top: 18px; left: 18px; right: 18px; }
+  .status { font-size: 8px; }
+  .panel { top: auto; bottom: 64px; left: 16px; transform: none; width: min(255px, calc(100vw - 32px)); padding: 16px; }
+  .panel h2 { font-size: 18px; }
+  .description { margin-bottom: 14px; font-size: 11px; }
+  .readout { margin-top: 10px; padding-top: 8px; }
+  .hud-bottom { left: 16px; right: 16px; bottom: 15px; font-size: 7px; }
+  .hud-bottom span:last-child { display: none; }
+}
