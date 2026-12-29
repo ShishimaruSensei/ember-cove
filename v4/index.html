@@ -4703,13 +4703,13 @@ vSlope=abs(normalize(mat3(modelMatrix)*objectNormal).y);`),M.fragmentShader=M.fr
         float depthFade=exp(-waterDepth*.105)*smoothstep(-22.,-.2,vW.y);
         float sunMask=.32+.68*smoothstep(-.25,.85,vSlope);
         diffuseColor.rgb+=vec3(.34,.49,.46)*caustic*depthFade*sunMask;
-      }`).replace("#include <roughnessmap_fragment>","float roughnessFactor=vR;")};let u=new Se,p=13,x=520/p;for(let M=0;M<p;M++)for(let m=0;m<p;m++){let g=[],S=new fn,b=new D;for(let _=M*x;_<(M+1)*x;_++)for(let d=m*x;d<(m+1)*x;d++){let v=_*521+d,A=v+520+1;g.push(v,A,v+1,A,A+1,v+1)}for(let _ of g)S.expandByPoint(b.fromBufferAttribute(n,_));let y=new re;for(let _ in e.attributes)y.setAttribute(_,e.attributes[_]);y.setIndex(g),y.boundingBox=S,y.boundingSphere=S.getBoundingSphere(new pn);let E=new ne(y,f);E.receiveShadow=!0,E.castShadow=S.max.y>3,u.add(E)}return u}function pd(){let e=new Uint8Array(1048576);for(let l=0;l<512;l++)for(let c=0;c<512;c++){let h=Xt((c+.5)/512*720-360,(l+.5)/512*720-360);e[(l*512+c)*4]=Math.round(Math.min(1,Math.max(0,(h+14)/18))*255),e[(l*512+c)*4+3]=255}let n=new _i(e,512,512);n.magFilter=n.minFilter=ke,n.needsUpdate=!0;let s=new en(2,2,256,256).rotateX(-Math.PI/2),r=s.attributes.position;for(let l=0;l<r.count;l++){let c=h=>h*260+Math.sign(h)*Math.pow(Math.abs(h),7)*3e3;r.setXYZ(l,c(r.getX(l)),0,c(r.getZ(l)))}let a=new ue({transparent:!0,fog:!1,side:Oe,uniforms:{time:wn,sun:{value:Gs},hm:{value:n},fogC:{value:Oc},camp:{value:new D(Pt.x,3,Pt.z)}},vertexShader:`uniform float time;uniform sampler2D hm;varying vec3 w;varying vec3 nn;
+      }`).replace("#include <roughnessmap_fragment>","float roughnessFactor=vR;")};let u=new Se,p=13,x=520/p;for(let M=0;M<p;M++)for(let m=0;m<p;m++){let g=[],S=new fn,b=new D;for(let _=M*x;_<(M+1)*x;_++)for(let d=m*x;d<(m+1)*x;d++){let v=_*521+d,A=v+520+1;g.push(v,A,v+1,A,A+1,v+1)}for(let _ of g)S.expandByPoint(b.fromBufferAttribute(n,_));let y=new re;for(let _ in e.attributes)y.setAttribute(_,e.attributes[_]);y.setIndex(g),y.boundingBox=S,y.boundingSphere=S.getBoundingSphere(new pn);let E=new ne(y,f);E.receiveShadow=!0,E.castShadow=S.max.y>3,u.add(E)}return u}function pd(){let e=new Uint8Array(1048576);for(let l=0;l<512;l++)for(let c=0;c<512;c++){let h=Xt((c+.5)/512*720-360,(l+.5)/512*720-360);e[(l*512+c)*4]=Math.round(Math.min(1,Math.max(0,(h+14)/18))*255),e[(l*512+c)*4+3]=255}let n=new _i(e,512,512);n.magFilter=n.minFilter=ke,n.needsUpdate=!0;let s=new en(2,2,256,256).rotateX(-Math.PI/2),r=s.attributes.position;for(let l=0;l<r.count;l++){let c=h=>h*260+Math.sign(h)*Math.pow(Math.abs(h),7)*3e3;r.setXYZ(l,c(r.getX(l)),0,c(r.getZ(l)))}let a=new ue({transparent:!0,fog:!1,side:Oe,uniforms:{time:wn,sun:{value:Gs},hm:{value:n},fogC:{value:Oc},camp:{value:new D(Pt.x,3,Pt.z)}},vertexShader:`uniform float time;uniform sampler2D hm;varying vec3 w;varying vec3 nn;varying float vCrest;
   float ground(vec2 p){vec2 u=p/720.+.5;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return -14.;return texture2D(hm,u).r*18.-14.;}
-  void main(){vec3 p=position;float k=smoothstep(0.,4.,-ground(p.xz))*.85+.15;vec3 n=vec3(0,1,0);
+  void main(){vec3 p=position;float k=smoothstep(0.,4.,-ground(p.xz))*.85+.15;vec3 n=vec3(0,1,0);float crest=0.;
     vec4 W[4];W[0]=vec4(.3,1.,34.,.30);W[1]=vec4(-.6,.8,19.,.17);W[2]=vec4(.9,.45,11.,.09);W[3]=vec4(-.2,-1.,6.5,.045);
     for(int i=0;i<4;i++){vec2 d=normalize(W[i].xy);float q=6.2832/W[i].z,a=W[i].w*k,f=q*dot(d,position.xz)-sqrt(9.8*q)*time;
-      p.y+=a*sin(f);p.xz+=d*a*.6*cos(f);n.xz-=d*q*a*cos(f);}
-    w=p;nn=n;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,fragmentShader:`uniform float time;uniform vec3 sun,fogC,camp;uniform sampler2D hm;varying vec3 w,nn;
+      float wave=sin(f);p.y+=a*wave;crest+=smoothstep(.58,.96,wave)*a;p.xz+=d*a*.6*cos(f);n.xz-=d*q*a*cos(f);}
+    w=p;nn=n;vCrest=crest;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,fragmentShader:`uniform float time;uniform vec3 sun,fogC,camp;uniform sampler2D hm;varying vec3 w,nn;varying float vCrest;
   float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
   float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p=p*2.03+vec2(17.1,9.2);a*=.5;}return v;}
@@ -4730,17 +4730,14 @@ vSlope=abs(normalize(mat3(modelMatrix)*objectNormal).y);`),M.fragmentShader=M.fr
     vec3 shallow=mix(vec3(.055,.29,.23),vec3(.018,.105,.12),smoothstep(0.,7.,depth));
     vec3 deep=mix(vec3(.008,.055,.075),vec3(.002,.014,.035),smoothstep(18.,70.,depth));
     vec3 body=mix(shallow,deep,smoothstep(5.,34.,depth));
-    vec3 H=normalize(normalize(sun)+V);float NoV=max(dot(N,V),.001),NoL=max(dot(N,normalize(sun)),0.),NoH=max(dot(N,H),0.),VoH=max(dot(V,H),0.);vec3 spec=Fschlick(VoH)*(Dggx(NoH,.16)*Gsmith(NoV,NoL,.16)/max(4.*NoV*NoL,.001));vec3 c=mix(body,sky,F)+spec*NoL*2.6+vec3(1.,.5,.18)*pow(s,350.)*3.5;
+    vec3 H=normalize(normalize(sun)+V);float NoV=max(dot(N,V),.001),NoL=max(dot(N,normalize(sun)),0.),NoH=max(dot(N,H),0.),VoH=max(dot(V,H),0.);vec3 spec=Fschlick(VoH)*(Dggx(NoH,.16)*Gsmith(NoV,NoL,.16)/max(4.*NoV*NoL,.001));vec3 c=mix(body,sky,F)+spec*NoL*2.6+vec3(1.,.5,.18)*pow(s,350.)*3.5;\n    c+=vec3(.48,.72,.78)*pow(s,92.)*.16;
     float underwaterScatter=exp(-depth*.075);
     c+=vec3(.018,.075,.06)*underwaterScatter*(1.-F);
     vec3 L=camp-w;c+=vec3(1.,.35,.08)*pow(max(dot(R,normalize(L)),0.),40.)*exp(-length(L)*.05)*.8;
     float a=clamp(1.-exp(-depth*.55)+F,0.,.97);
     float wash=sin(depth*6.2-time*1.15+n(w.xz*.12)*5.5);
     float shoreline=smoothstep(2.1,.12,depth);
-    float foam=smoothstep(.48,.96,wash)*shoreline;
-    foam+=smoothstep(.32,.035,depth)*.42;
-    float foamBreakup=smoothstep(.28,.72,n(w.xz*1.35+time*.22)*.62+n(w.xz*4.8-time*.42)*.38);
-    foam*=foamBreakup;
+    float foam=smoothstep(.48,.96,wash)*shoreline;\n    float foamBreakup=smoothstep(.28,.72,n(w.xz*1.35+time*.22)*.62+n(w.xz*4.8-time*.42)*.38);\n    float shoreFoam=(1.-smoothstep(.12,2.0,depth))*(.32+.68*foamBreakup);\n    float crestFoam=smoothstep(.12,.34,vCrest)*(.35+.65*foamBreakup);\n    foam=max(foam,shoreFoam);foam=max(foam,crestFoam);foam*=foamBreakup;
     float ripple=pow(max(0.,sin(w.xz.x*.16+w.xz.y*.12-time*.72)),18.)*smoothstep(9.,2.,depth);
     foam=max(foam,ripple*.12);
     c=mix(c,vec3(.55,.45,.46),clamp(foam,0.,1.));a=max(a,clamp(foam,0.,1.)*.95);
