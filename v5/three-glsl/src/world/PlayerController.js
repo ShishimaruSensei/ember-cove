@@ -170,15 +170,17 @@ export class PlayerController {
 
   groundAt(x, z) {
     const islet = WORLD_MAP.landmarks.lighthouseIslet;
-    const ix = (x - islet.x) / 13, iz = (z - islet.z) / 11;\n    const isletMetric = ix * ix + iz * iz;\n    const onIslet = isletMetric < 1;
+    const ix = (x - islet.x) / 13, iz = (z - islet.z) / 11;
+    const isletMetric = ix * ix + iz * iz;
+    const onIslet = isletMetric < 1;
     const progress = this.isletRampProgress(x, z);
     const bridge = WORLD_MAP.landmarks.lighthouseBridge;
     const entryX = bridge.x + Math.sin(bridge.yaw) * bridge.length * .5;
     const entryZ = bridge.z + Math.cos(bridge.yaw) * bridge.length * .5;
     const lateral = Math.abs((x - entryX) * Math.cos(bridge.yaw) - (z - entryZ) * Math.sin(bridge.yaw));
     if (onIslet && progress > -.8 && progress < 7 && lateral < 3.3) {
-      const step = clamp(Math.ceil(Math.max(0, progress) / 1.02), 0, 6);
-      return .35 + step * .42;
+      const step = clamp(Math.ceil(Math.max(0, progress) / .9), 0, 7);
+      return .02 + step * .42;
     }
     if (this.bridgeDistance(x, z) < 3.2) return .02;
     if (onIslet) return -1.25 + 4.2 * Math.sqrt(Math.max(0, 1 - isletMetric));
@@ -188,7 +190,8 @@ export class PlayerController {
   canOccupy(x, z) {
     const radius = Math.hypot(x, z);
     const islet = WORLD_MAP.landmarks.lighthouseIslet;
-    const ix = (x - islet.x) / 13, iz = (z - islet.z) / 11;\n    const onIslet = ix * ix + iz * iz < 1;
+    const ix = (x - islet.x) / 13, iz = (z - islet.z) / 11;
+    const onIslet = ix * ix + iz * iz < 1;
     const onBridge = this.bridgeDistance(x, z) < 3.2;
     if (!((radius < 77 && !onIslet) || onBridge || onIslet)) return false;
     for (const obstacle of this.obstacles) {
@@ -196,7 +199,6 @@ export class PlayerController {
     }
     return true;
   }
-
   update(delta) {
     const T = this.T;
     const forwardInput = (this.keys.has("w") || this.keys.has("arrowup") ? 1 : 0) - (this.keys.has("s") || this.keys.has("arrowdown") ? 1 : 0) - this.joystick.y;
