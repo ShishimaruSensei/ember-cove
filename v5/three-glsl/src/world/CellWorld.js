@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import causticsFragmentShader from "../shaders/caustics.frag.glsl?raw";
+import { WORLD_MAP, resolveWorldRegion } from "./WorldMap.js";
 
 const clamp = THREE.MathUtils.clamp;
 const smooth = THREE.MathUtils.smoothstep;
@@ -63,7 +64,7 @@ function makeCanvasTexture(THREE, kind) {
 export class CellWorld {
   constructor(THREE, scene, renderer) {
     this.THREE = THREE; this.scene = scene; this.renderer = renderer;
-    this.cells = new Map(); this.cellSize = 64; this.clock = 0;
+    this.cells = new Map(); this.cellSize = WORLD_MAP.cellSize; this.clock = 0;
     this.tmp = new THREE.Vector3();
     this.materials = this.createMaterials();
     this.build();
@@ -100,8 +101,8 @@ export class CellWorld {
     const key = this.cellKey(x, z);
     if (!this.cells.has(key)) {
       const group = new this.THREE.Group(); group.name = `WorldCell:${key}`;
-      group.userData.cellKey = key; this.scene.add(group);
-      this.cells.set(key, { group, x: Math.floor(x / this.cellSize), z: Math.floor(z / this.cellSize), always: false });
+      group.userData.cellKey = key; group.userData.region = resolveWorldRegion(x, z); this.scene.add(group);
+      this.cells.set(key, { group, x: Math.floor(x / this.cellSize), z: Math.floor(z / this.cellSize), region: group.userData.region, always: false });
     }
     return this.cells.get(key).group;
   }
@@ -208,7 +209,7 @@ export class CellWorld {
     const T = this.THREE;
     // Lighthouse island: a tapering masonry tower with real wall thickness cues,
     // stone courses, buttresses, lantern gallery, metal framing and weathered roof.
-    const lx = 92, lz = -10, ly = 2.8;
+    const { x: lx, z: lz } = WORLD_MAP.landmarks.lighthouseIslet; const ly = 2.8;
     const lighthouseIsland = new T.Group(); lighthouseIsland.name = "Separate lighthouse islet · exposed basalt shelf";
     const isletCore = new T.Mesh(new T.DodecahedronGeometry(1, 2), this.materials.stone);
     isletCore.scale.set(13, 4.2, 11); isletCore.position.set(lx, -1.25, lz); isletCore.castShadow = true; isletCore.receiveShadow = true; lighthouseIsland.add(isletCore);
@@ -255,7 +256,7 @@ export class CellWorld {
 
     // Weathered timber-and-plaster survivor lodge: layered sill, frame, openings,
     // separate shutters, rafters, roof boards and stone chimney.
-    const hx = -15, hz = 18, hy = terrainHeight(hx, hz);
+    const { x: hx, z: hz } = WORLD_MAP.landmarks.survivorLodge; const hy = terrainHeight(hx, hz);
     const house = new T.Group(); house.name = "Survivor lodge · modular timber and lime plaster";
     this.box(house, "Raised stone plinth", [13.2, 1, 9.2], [0, .5, 0], this.materials.stone);
     this.box(house, "Lime plaster wall mass", [12, 5.3, 8], [0, 3.65, 0], this.materials.plaster);
@@ -287,7 +288,7 @@ export class CellWorld {
     this.box(shed, "Timber store walls", [7.3, 3.5, 5.3], [0, 2.5, 0], this.materials.wood);
     this.box(shed, "Store front dark opening", [2.3, 2.7, .15], [0, 2.2, 2.68], this.materials.woodDark);
     this.makeGableRoof(shed, 0, 4.25, 0, 8, 3.6, 1.8);
-    shed.position.set(86, 1.5, -10); shed.rotation.y = .2;
+    shed.position.set(WORLD_MAP.landmarks.lighthouseStore.x, 1.5, WORLD_MAP.landmarks.lighthouseStore.z); shed.rotation.y = .2;
     this.add(shed, 44, -14);
 
     // A physically readable stone-and-timber bridge linking the mainland to the lighthouse rock.
@@ -304,7 +305,7 @@ export class CellWorld {
       const rail = this.box(bridge, "Bridge handrail", [.3, .28, 62], [x, 1.55, -1], this.materials.wood);
       rail.rotation.z = 0;
     }
-    bridge.position.set(78.5, -0.15, 19); bridge.rotation.y = 2.706;
+    bridge.position.set(WORLD_MAP.landmarks.lighthouseBridge.x, -0.15, WORLD_MAP.landmarks.lighthouseBridge.z); bridge.rotation.y = WORLD_MAP.landmarks.lighthouseBridge.yaw;
     this.add(bridge, 40, 12);
   }
 
@@ -373,7 +374,8 @@ export class CellWorld {
     ember.scale.set(1.1, .24, 1.1); ember.position.y = .55; camp.add(ember);
     const fire = new T.PointLight("#ff9b55", 17, 24, 2); fire.position.y = 2.2; camp.add(fire);
     this.fireFlame = flame; this.fireLight = fire; this.fireEmber = ember;
-    camp.position.set(-7, terrainHeight(-7, 26), 26); this.add(camp, -7, 26);
+    const campSite = WORLD_MAP.landmarks.survivorCamp;
+    camp.position.set(campSite.x, terrainHeight(campSite.x, campSite.z), campSite.z); this.add(camp, campSite.x, campSite.z);
 
     // Bedroll, stacked supplies, drying rack and rain-caught canvas.
     const props = new T.Group(); props.name = "Camp survival props";
@@ -385,7 +387,8 @@ export class CellWorld {
     }
     for (let x of [-2.8, 2.8]) this.cylinder(props, "Drying rack upright", .09, .13, 3.8, [x, 1.9, -3.2], this.materials.wood, 7);
     this.box(props, "Drying rack crossbar", [6, .12, .12], [0, 3.4, -3.2], this.materials.wood);
-    props.position.set(-11, terrainHeight(-11, 21), 21); props.rotation.y = .4; this.add(props, -11, 21);
+    const supplySite = WORLD_MAP.landmarks.campSupplies;
+    props.position.set(supplySite.x, terrainHeight(supplySite.x, supplySite.z), supplySite.z); props.rotation.y = .4; this.add(props, supplySite.x, supplySite.z);
 
     // Two survivors with weighted stances and breathing, not mannequin primitives.
     this.characters = [];
@@ -509,7 +512,8 @@ export class CellWorld {
       plate.scale.set(1.4, .42, .8); plate.position.set(Math.cos(a) * r, .265, Math.sin(a) * r);
       snake.add(plate);
     }
-    snake.position.set(-27, terrainHeight(-27, 45), 45); snake.rotation.y = -.35;
+    const snakeSite = WORLD_MAP.landmarks.jungleSnake;
+    snake.position.set(snakeSite.x, terrainHeight(snakeSite.x, snakeSite.z), snakeSite.z); snake.rotation.y = -.35;
     snake.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     this.add(snake, -27, 45); this.snake = { group: snake, head, baseY: terrainHeight(-27, 45) };
   }
@@ -535,7 +539,8 @@ export class CellWorld {
       const shard = new T.Mesh(new T.BoxGeometry(.22, .18, 2 + hash(i, 4) * 3), this.materials.rust);
       shard.position.set(-8 + i * 3, 1.5, 5 + hash(i, 2) * 7); shard.rotation.set(hash(i, 3), hash(i, 5), hash(i, 1)); wreck.add(shard);
     }
-    wreck.position.set(-38, terrainHeight(-38, -8) + .1, -8); wreck.rotation.y = -.42; wreck.rotation.z = -.08;
+    const wreckSite = WORLD_MAP.landmarks.aircraftWreck;
+    wreck.position.set(wreckSite.x, terrainHeight(wreckSite.x, wreckSite.z) + .1, wreckSite.z); wreck.rotation.y = -.42; wreck.rotation.z = -.08;
     wreck.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     this.add(wreck, -38, -8);
   }
@@ -607,7 +612,7 @@ export class CellWorld {
       const x = (cell.x + .5) * this.cellSize, z = (cell.z + .5) * this.cellSize;
       const dist = Math.hypot(cx - x, cz - z);
       const sphere = new T.Sphere(new T.Vector3(x, 4, z), cell.x === 0 && cell.z === 0 ? 112 : 58);
-      cell.group.visible = dist < 245 && (dist < 85 || frustum.intersectsSphere(sphere));
+      cell.group.visible = dist < WORLD_MAP.streamingDistance && (dist < 85 || frustum.intersectsSphere(sphere));
     }
     if (this.beaconLight) {
       const night = .5 + .5 * Math.sin(this.clock * .018 - .55);
