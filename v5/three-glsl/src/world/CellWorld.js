@@ -108,7 +108,7 @@ export class CellWorld {
     const roofHeight = makeHeightTexture(); roofHeight.repeat.set(2, 2);
     return {
       ground: new T.MeshStandardMaterial({ map: groundMap, color: "#a0a18a", roughness: 1 }),
-      sand: new T.MeshStandardMaterial({ map: sandMap, color: "#ffffff", roughness: .97, side: T.DoubleSide }),
+      sand: new T.MeshStandardMaterial({ map: sandMap, color: "#ffffff", roughness: .97, vertexColors: true, side: T.DoubleSide }),
       grass: new T.MeshStandardMaterial({ color: "#52664a", roughness: 1 }),
       darkGrass: new T.MeshStandardMaterial({ color: "#344b3b", roughness: 1 }),
       leaf: new T.MeshStandardMaterial({ color: "#365844", roughness: .94 }),
@@ -204,7 +204,7 @@ export class CellWorld {
         beachColors.push(color.r, color.g, color.b);
         if (ring < radialSteps && i < segments) {
           const a0 = ring * (segments + 1) + i, b0 = a0 + segments + 1;
-          beachIndices.push(a0, b0, a0 + 1, b0, b0 + 1, a0 + 1);
+          beachIndices.push(a0, a0 + 1, b0, b0, a0 + 1, b0 + 1);
         }
       }
     }
