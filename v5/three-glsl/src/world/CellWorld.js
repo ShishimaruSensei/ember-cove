@@ -660,6 +660,29 @@ export class CellWorld {
     }
   }
 
+  dispose() {
+    const geometries = new Set(), materials = new Set(), textures = new Set();
+    for (const cell of this.cells.values()) {
+      cell.group.traverse(object => {
+        if (object.geometry) geometries.add(object.geometry);
+        if (object.material) {
+          const list = Array.isArray(object.material) ? object.material : [object.material];
+          for (const material of list) {
+            materials.add(material);
+            for (const value of Object.values(material)) {
+              if (value && value.isTexture) textures.add(value);
+            }
+          }
+        }
+      });
+      this.scene.remove(cell.group);
+    }
+    for (const texture of textures) texture.dispose();
+    for (const material of materials) material.dispose();
+    for (const geometry of geometries) geometry.dispose();
+    this.cells.clear();
+  }
+
   update(delta, camera) {
     this.clock += delta;
     const T = this.THREE;
