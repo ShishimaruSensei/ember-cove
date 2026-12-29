@@ -48,8 +48,9 @@ void main() {
 
   float broadNoise = noise(vUv * 34.0 + vec2(uTime * 0.012, -uTime * 0.008));
   float fineNoise = noise(vUv * 190.0 - uTime * 0.018);
-  float depthMix = smoothstep(-0.28, 0.28, vWaveHeight + (broadNoise - 0.5) * 0.12);
-  vec3 waterColor = mix(uDeepColor, uShallowColor, depthMix * 0.46 + broadNoise * 0.08);
+  float shoreDepth = 1.0 - smoothstep(52.0, 112.0, length(vWorldPosition.xz));
+  float depthMix = clamp(shoreDepth * 0.92 + broadNoise * 0.08, 0.0, 1.0);
+  vec3 waterColor = mix(uDeepColor, uShallowColor, depthMix);
 
   float laplacian = abs(hL + hR + hD + hU - 4.0 * state.r);
   float turbulence = abs(state.g) * 1.8 + laplacian * 5.5;
