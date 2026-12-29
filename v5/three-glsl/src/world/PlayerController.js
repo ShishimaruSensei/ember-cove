@@ -16,7 +16,7 @@ export class PlayerController {
     this.T = THREE; this.scene = scene; this.camera = camera; this.dom = domElement;
     this.position = new THREE.Vector3(-22, sampleTerrainHeight(-22, 22), 22);
     this.velocity = new THREE.Vector3();
-    this.yaw = Math.PI * .78; this.pitch = .19;
+    this.yaw = -Math.PI / 3; this.pitch = .19;
     this.speed = 0; this.grounded = true; this.walkPhase = 0;
     this.keys = new Set(); this.joystick = { x: 0, y: 0 };
     this.interactables = [
@@ -40,6 +40,7 @@ export class PlayerController {
     this.drag = null; this.enabled = true;
     this.buildCharacter();
     this.bindInput();
+    this.root.rotation.y = this.yaw;
     this.camera.position.set(this.position.x + 8, this.position.y + 6, this.position.z + 9);
     this.camera.lookAt(this.position.x, this.position.y + 1.3, this.position.z);
   }
