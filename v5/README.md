@@ -40,6 +40,12 @@ The world should feel coherent and explorable. Landmarks, watercourses, vegetati
 - Profile on the target laptop and keep performance scalable.
 - Do not deploy V5 without explicit approval.
 
+## V5 rendering implementation
+
+The first Three.js + GLSL rendering subsystem now lives in [v5/three-glsl](./three-glsl/README.md). It contains a reusable GPU water module and an isolated interactive test scene. The module uses a ping-pong half-float wave field, pointer-driven impulses, displaced geometry, Fresnel lighting and procedural foam. It does not replace the V4 renderer, alter the V4 scene, or deploy anything.
+
+The water system is deliberately isolated so it can be profiled and refined before it is connected to the full V5 world. The V5 host scene remains responsible for terrain, shoreline boundaries, gameplay collision and scene lifecycle.
+
 ## First V5 milestones
 
 1. Inspect the V4 scene architecture and map the existing terrain, landmark coordinates, water systems and traversal.
