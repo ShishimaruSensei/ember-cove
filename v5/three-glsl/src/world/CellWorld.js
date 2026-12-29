@@ -313,8 +313,21 @@ export class CellWorld {
     const beaconCore = new T.Mesh(new T.SphereGeometry(.42, 12, 10), new T.MeshStandardMaterial({ color: "#ffd6a0", emissive: "#ffb15f", emissiveIntensity: 2.8, roughness: .24 }));
     beaconCore.position.set(0, 25.4, 0); lighthouse.add(beaconCore);
     const beacon = new T.PointLight("#f4c88a", 38, 110, 2); beacon.position.set(0, 25.4, 0); lighthouse.add(beacon); this.beaconLight = beacon; this.beaconCore = beaconCore;
-    lighthouse.position.set(lx, ly, lz); lighthouse.rotation.y = .18;
-    this.add(lighthouse, lx, lz);
+    const towerSite = WORLD_MAP.landmarks.lighthouseTower;
+    lighthouse.position.set(towerSite.x, ly, towerSite.z); lighthouse.rotation.y = .18;
+    this.add(lighthouse, towerSite.x, towerSite.z);
+
+    // Six individually modelled timber-and-stone steps raise the causeway onto the islet shelf.
+    const bridgeSite = WORLD_MAP.landmarks.lighthouseBridge;
+    const entryX = bridgeSite.x + Math.sin(bridgeSite.yaw) * bridgeSite.length * .5;
+    const entryZ = bridgeSite.z + Math.cos(bridgeSite.yaw) * bridgeSite.length * .5;
+    const stair = new T.Group(); stair.name = "Lighthouse islet access · six-step landing";
+    stair.position.set(entryX, 0, entryZ); stair.rotation.y = bridgeSite.yaw;
+    for (let i = 0; i < 6; i++) {
+      const step = this.box(stair, "Cut basalt stair with timber nosing", [5.3, .42, 1.18], [0, .56 + i * .42, .55 + i * 1.02], this.materials.stone);
+      const nosing = this.box(stair, "Worn timber stair nosing", [5.34, .09, .12], [0, .77 + i * .42, .02 + i * 1.02], this.materials.woodDark);
+    }
+    this.add(stair, entryX, entryZ);
 
     // Weathered timber-and-plaster survivor lodge: layered sill, frame, openings,
     // separate shutters, rafters, roof boards and stone chimney.
