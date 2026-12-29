@@ -150,6 +150,84 @@ export class CellWorld {
     this.buildWreck();
     this.buildWaterDetails();
     this.buildAtmosphere();
+    this.buildHiddenBunker();
+  }
+
+  buildHiddenBunker() {
+    const T = this.THREE;
+    const bunker = new T.Group();
+    bunker.name = "Hidden lighthouse bunker · accessible underground keeper refuge";
+    // A complete, enclosed concrete chamber with an open entry vestibule.
+    this.box(bunker, "Bunker poured concrete floor", [15.4, .42, 11.4], [0, -.22, 0], this.materials.stone, .08);
+    this.box(bunker, "Bunker rear concrete wall", [15.4, 5.2, .42], [0, 2.38, -5.7], this.materials.stone, .06);
+    this.box(bunker, "Bunker port concrete wall", [.42, 5.2, 11.4], [-7.7, 2.38, 0], this.materials.stone, .06);
+    this.box(bunker, "Bunker starboard concrete wall", [.42, 5.2, 11.4], [7.7, 2.38, 0], this.materials.stone, .06);
+    this.box(bunker, "Bunker entry wall left pier", [4.4, 5.2, .42], [-5.5, 2.38, 5.7], this.materials.stone, .06);
+    this.box(bunker, "Bunker entry wall right pier", [4.4, 5.2, .42], [5.5, 2.38, 5.7], this.materials.stone, .06);
+    this.box(bunker, "Bunker reinforced ceiling", [15.4, .38, 11.4], [0, 5.15, 0], this.materials.stone, .06);
+    for (let x = -6.5; x <= 6.5; x += 3.25) {
+      this.box(bunker, "Riveted ceiling cross girder", [.22, .3, 11], [x, 4.87, 0], this.materials.metal, .025);
+      for (const z of [-4.8, 4.8]) {
+        const bolt = this.cylinder(bunker, "Girder bolt head", .07, .07, .04, [x, 4.68, z], this.materials.rust, 8);
+        bolt.rotation.x = Math.PI / 2;
+      }
+    }
+    // A framed steel entry and a heavy open door leaf folded against the wall.
+    this.box(bunker, "Entry steel lintel", [7.4, .22, .28], [0, 4.95, 5.53], this.materials.metal);
+    for (const x of [-3.25, 3.25]) this.box(bunker, "Entry steel jamb", [.22, 4.8, .28], [x, 2.5, 5.53], this.materials.metal);
+    const openDoor = this.box(bunker, "Open bunker pressure door", [.16, 4.2, 2.9], [-3.35, 2.2, 3.95], this.materials.rust, .035);
+    openDoor.rotation.y = -.08;
+    for (let y = .55; y < 4.2; y += .62) this.box(bunker, "Pressure door locking bar", [.12, .12, 2.65], [-3.25, y, 3.92], this.materials.metal, .018);
+    // Floor drainage, cable conduit and weathered service pipes.
+    this.box(bunker, "Recessed floor drain", [2.2, .035, .12], [0, .012, -4.9], this.materials.metal, .01);
+    for (const x of [-6.95, 6.95]) {
+      const pipe = this.cylinder(bunker, "Wall-mounted service pipe", .105, .105, 9.8, [x, 3.05, 0], this.materials.rust, 10);
+      pipe.rotation.x = Math.PI / 2;
+      for (const z of [-3.5, 0, 3.5]) this.box(bunker, "Pipe retaining clamp", [.2, .3, .12], [x, 3.05, z], this.materials.metal);
+    }
+    // Keeper's map table: separate legs, timber top, chart, compass and task lamp.
+    const table = new T.Group(); table.name = "Keeper's navigation and maintenance table";
+    this.box(table, "Map table timber top", [4.2, .2, 2.5], [0, 1.55, 0], this.materials.wood);
+    for (const x of [-1.85, 1.85]) for (const z of [-1, 1]) this.box(table, "Map table turned leg", [.16, 1.5, .16], [x, .78, z], this.materials.woodDark);
+    const chart = this.box(table, "Faded nautical chart", [3.55, .025, 1.95], [0, 1.67, 0], this.materials.linen, .01);
+    chart.rotation.y = -.06;
+    const compass = this.cylinder(table, "Brass navigation compass", .24, .24, .07, [1.35, 1.72, -.55], this.materials.rust, 16);
+    this.cylinder(table, "Compass glass", .19, .19, .025, [1.35, 1.77, -.55], this.materials.glass, 16);
+    this.add(table, 140, -15); table.position.set(-1.3, 0, -1.8);
+    // Shelving and supplies tell the story of a refuge maintained for years.
+    for (const x of [-6.45, 6.45]) {
+      for (const y of [1.2, 2.55, 3.9]) this.box(bunker, "Bolted steel storage shelf", [.72, .12, 3.7], [x, y, -1.2], this.materials.metal, .025);
+      for (let i = 0; i < 5; i++) {
+        const crate = this.box(bunker, "Numbered supply crate", [.55, .55, .58], [x, .55 + (i % 2) * .62, -2.4 + i * .72], i % 2 ? this.materials.wood : this.materials.woodDark);
+        crate.rotation.y = (i % 2 ? 1 : -1) * .04;
+      }
+    }
+    this.box(bunker, "Folded emergency cot frame", [2.6, .12, .82], [-4.7, .65, 1.9], this.materials.metal);
+    this.box(bunker, "Worn canvas cot mattress", [2.5, .18, .76], [-4.7, .8, 1.9], this.materials.linen);
+    this.box(bunker, "Rolled blanket", [1.35, .24, .42], [-4.9, 1.02, 1.9], this.materials.wood);
+    // A sealed lower bulkhead and ladder hint at a deeper, not-yet-opened level.
+    this.box(bunker, "Sealed lower-level bulkhead frame", [3.5, .18, 2.8], [1.7, .04, -3.7], this.materials.metal);
+    this.box(bunker, "Sealed lower-level hatch", [3.15, .12, 2.45], [1.7, .16, -3.7], this.materials.rust);
+    const wheel = this.cylinder(bunker, "Lower hatch locking wheel", .42, .42, .12, [1.7, .28, -3.7], this.materials.metal, 12);
+    wheel.rotation.x = Math.PI / 2;
+    for (let i = 0; i < 6; i++) {
+      const a = i / 6 * Math.PI * 2;
+      const spoke = this.box(bunker, "Hatch wheel spoke", [.08, .08, .42], [1.7 + Math.cos(a) * .22, .35, -3.7 + Math.sin(a) * .22], this.materials.metal);
+      spoke.rotation.y = -a;
+    }
+    this.box(bunker, "Bulkhead warning stencil plate", [2.2, .72, .08], [1.7, 1.1, -5.42], this.materials.woodDark);
+    // Warm task lamps and a restrained red warning lamp give the space depth.
+    const lampMat = new T.MeshStandardMaterial({ color: "#ffd29a", emissive: "#ff9d4a", emissiveIntensity: 2.1, roughness: .28 });
+    for (const x of [-4.5, 0, 4.5]) {
+      this.box(bunker, "Caged ceiling utility lamp housing", [.8, .18, .42], [x, 4.62, -.2], this.materials.metal);
+      const lamp = new T.Mesh(new T.BoxGeometry(.52, .07, .25), lampMat); lamp.position.set(x, 4.48, -.2); bunker.add(lamp);
+      const light = new T.PointLight("#ffc58d", 7, 8, 2); light.position.set(x, 4.25, -.2); bunker.add(light);
+    }
+    const warning = new T.Mesh(new T.SphereGeometry(.16, 10, 8), new T.MeshStandardMaterial({ color: "#b33c2d", emissive: "#f04432", emissiveIntensity: 1.6 }));
+    warning.position.set(6.9, 4.25, 4.8); bunker.add(warning);
+    const redLight = new T.PointLight("#d94a32", 3, 5, 2); redLight.position.copy(warning.position); bunker.add(redLight);
+    bunker.position.set(140, 0, -15);
+    this.add(bunker, 140, -15);
   }
 
   buildTerrain() {
