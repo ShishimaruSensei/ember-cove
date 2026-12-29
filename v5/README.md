@@ -46,15 +46,15 @@ The full V5 production direction is defined in [World Construction & Rendering B
 
 ## V5 rendering implementation
 
-The first Three.js + GLSL rendering subsystem now lives in [v5/three-glsl](./three-glsl/README.md). It contains a reusable GPU water module and an isolated interactive test scene. The module uses a ping-pong half-float wave field, pointer-driven impulses, displaced geometry, Fresnel lighting and procedural foam. It does not replace the V4 renderer, alter the V4 scene, or deploy anything.
+The Three.js + GLSL runtime lives in [v5/three-glsl](./three-glsl/README.md). It now renders an authored procedural island scene rather than a water-only test: a separate lighthouse islet and causeway, detailed masonry/timber architecture, aircraft wreckage, terrain and submerged shelf, dense instanced vegetation, survivor camp, human idle animation, monitor lizards, a jungle snake, spatial cell visibility, procedural environment lighting, a spherical-harmonic irradiance baseline, fog/light shafts, depth-coloured water and animated underwater caustics. The GPU wave field remains interactive and reusable.
 
-The water system is deliberately isolated so it can be profiled and refined before it is connected to the full V5 world. The V5 host scene remains responsible for terrain, shoreline boundaries, gameplay collision and scene lifecycle.
+This is a substantial first environment implementation, not a finished expedition game. The current scene is still a presentation/exploration renderer: player traversal, full collision, quest/discovery logic, save/load, true bathymetry, full volumetric integration and production GI remain future work. A successful Vite build and browser runtime pass have not yet been verified. V4 remains unchanged and V5 is not deployed.
 
 ## First V5 milestones
 
-1. Inspect the V4 scene architecture and map the existing terrain, landmark coordinates, water systems and traversal.
-2. Create a V5 world blockout for the expanded island, separate lighthouse island/bridge, survivor camp, mountain basin, stream network, hot spring and cave system.
-3. Validate navigation, collision, elevation changes and water flow before detailed assets.
-4. Integrate licensed assets in priority order and replace placeholders.
-5. Implement the discovery sequence and cinematic/audio triggers.
-6. Run full traversal, interaction, save/load, performance and regression QA against V4's expedition loop.
+1. Verify the current V5 Three.js scene builds and compiles its GLSL on desktop and mobile WebGL.
+2. Inspect the rendered geography and correct shoreline, lighthouse-islet, bridge and terrain continuity from multiple camera positions.
+3. Replace radial water-depth approximation with a bathymetry texture and integrate rain, footsteps, wildlife and structure impulses.
+4. Upgrade generated materials with normal/roughness maps, wetness, salt, moss, scratches and edge wear.
+5. Add player traversal, collision, interaction, cave/ruin/hot-spring/mountain-lake regions and the discovery sequence.
+6. Profile draw calls, GPU time, shadow cost and cell culling; then run traversal and regression QA against V4's expedition loop.
