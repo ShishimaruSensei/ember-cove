@@ -151,6 +151,7 @@ export class CellWorld {
     this.buildWaterDetails();
     this.buildAtmosphere();
     this.buildHiddenBunker();
+    this.buildAncientCave();
   }
 
   buildHiddenBunker() {
@@ -251,6 +252,143 @@ export class CellWorld {
     entrance.position.set(103, .95, -9);
     entrance.rotation.y = -.18;
     this.add(entrance, 103, -9);
+  }
+
+  buildAncientCave() {
+    const T = this.THREE;
+    const sx = 13, sz = 54, sy = terrainHeight(sx, sz);
+    const ruins = new T.Group();
+    ruins.name = "Jungle ruins · collapsed sanctuary and cave threshold";
+    // A weather-worn processional approach with displaced flagstones.
+    for (let i = 0; i < 9; i++) {
+      const x = (i % 3 - 1) * 2.2 + (hash(i, 3) - .5) * .28;
+      const z = 7 - Math.floor(i / 3) * 2.25;
+      const slab = this.box(ruins, "Ancient processional flagstone", [1.85, .22, 1.75], [x, -.06 + hash(i, 4) * .04, z], this.materials.stone, .055);
+      slab.rotation.y = (hash(i, 5) - .5) * .12;
+    }
+    // Broken colonnade; every shaft is a separate piece with missing sections.
+    for (const side of [-1, 1]) for (let i = 0; i < 3; i++) {
+      const x = side * (4.2 + (i % 2) * .18), z = 4.2 - i * 3.7;
+      this.cylinder(ruins, "Ruined sanctuary column drum", .52, .58, 1.2, [x, .62, z], this.materials.stone, 10);
+      if (i !== 1) {
+        const shaft = this.cylinder(ruins, "Weathered carved column shaft", .43, .52, 2.8, [x, 2.58, z], this.materials.stone, 10);
+        shaft.rotation.z = (hash(i, side + 5) - .5) * .12;
+        this.cylinder(ruins, "Carved lotus column capital", .7, .5, .42, [x, 4.18, z], this.materials.stone, 10);
+      } else {
+        const fallen = this.cylinder(ruins, "Fallen column across leaf litter", .43, .48, 3.8, [x + side * .8, .62, z - .6], this.materials.stone, 10);
+        fallen.rotation.z = Math.PI / 2.2;
+      }
+    }
+    const lintel = this.box(ruins, "Cracked sanctuary lintel", [9.8, .72, 1.05], [0, 5.05, -3.4], this.materials.stone, .09);
+    lintel.rotation.z = -.035;
+    // Entrance arch is thick masonry around a deliberately dark, walkable mouth.
+    this.box(ruins, "Cave entrance left cheek", [1.05, 4.8, 1.25], [-2.35, 2.25, -6.1], this.materials.stone, .1);
+    this.box(ruins, "Cave entrance right cheek", [1.05, 4.8, 1.25], [2.35, 2.25, -6.1], this.materials.stone, .1);
+    this.box(ruins, "Cave entrance crown stone", [5.7, 1.15, 1.4], [0, 4.55, -6.1], this.materials.stone, .1);
+    this.box(ruins, "Cave mouth darkness", [3.55, 3.35, .12], [0, 1.85, -6.68], this.materials.woodDark, .025);
+    // A toppled carved guardian and a fractured offering plinth make the site feel abandoned.
+    const guardian = new T.Group(); guardian.name = "Broken guardian statue";
+    this.box(guardian, "Guardian plinth", [2.2, .55, 1.8], [0, .28, 0], this.materials.stone);
+    const torso = new T.Mesh(new T.SphereGeometry(.78, 12, 10), this.materials.stone);
+    torso.scale.set(.8, 1.25, .62); torso.position.set(.35, 1.15, .05); guardian.add(torso);
+    const head = new T.Mesh(new T.SphereGeometry(.48, 12, 10), this.materials.stone);
+    head.position.set(1.2, 1.72, .1); guardian.add(head);
+    guardian.position.set(-5.2, -.05, 1.1); guardian.rotation.z = -.5; ruins.add(guardian);
+    this.box(ruins, "Offering altar with chipped rim", [2.8, .55, 1.6], [5.4, .35, -1.8], this.materials.stone, .07);
+    this.box(ruins, "Altar inset dark stone", [2.1, .08, 1.05], [5.4, .67, -1.8], this.materials.woodDark, .025);
+    // Vines and exposed roots reclaim the stonework.
+    for (let i = 0; i < 12; i++) {
+      const x = -4.5 + hash(i, 7) * 9, z = -5.5 + hash(i, 8) * 8;
+      const curve = new T.CatmullRomCurve3([
+        new T.Vector3(x, 4.8, z), new T.Vector3(x + .35, 3.3, z + .2),
+        new T.Vector3(x - .2, 1.8, z + .45), new T.Vector3(x + .55, .18, z + .7)
+      ]);
+      const vine = new T.Mesh(new T.TubeGeometry(curve, 16, .055, 5, false), this.materials.leaf);
+      ruins.add(vine);
+    }
+    ruins.position.set(sx, sy, sz);
+    ruins.rotation.y = .12;
+    this.add(ruins, sx, sz);
+
+    // The cave is a separate walkable chamber. Its thick rock shell, ceiling ribs,
+    // stalactites, roots, shallow water and ritual remains are individually authored.
+    const cave = new T.Group();
+    cave.name = "Ancient underground sanctuary · flooded cavern and serpent shrine";
+    const floor = new T.Mesh(new T.CylinderGeometry(10.5, 11.5, .7, 20), this.materials.stone);
+    floor.scale.set(1, 1, .76); floor.position.set(0, -.35, 0); cave.add(floor);
+    for (const x of [-9.2, 9.2]) {
+      const wall = this.box(cave, "Cavern rough-hewn side wall", [1.2, 7.5, 15], [x, 3.25, 0], this.materials.stone, .12);
+      wall.rotation.z = x < 0 ? -.06 : .06;
+    }
+    this.box(cave, "Cavern rear rock face", [18.5, 7.5, 1.1], [0, 3.25, -7.25], this.materials.stone, .12);
+    this.box(cave, "Cavern entrance rock lintel", [7.2, 1.25, 1.2], [0, 5.85, 7.1], this.materials.stone, .12);
+    // Ceiling is a faceted rock canopy rather than a flat plane.
+    const ceiling = new T.Mesh(new T.DodecahedronGeometry(1, 2), this.materials.stone);
+    ceiling.scale.set(10.2, 3.0, 8.6); ceiling.position.set(0, 7.0, -.1); cave.add(ceiling);
+    for (let i = 0; i < 18; i++) {
+      const x = -8 + hash(i, 11) * 16, z = -5.8 + hash(i, 12) * 11;
+      const length = .8 + hash(i, 13) * 1.9;
+      const spike = new T.Mesh(new T.ConeGeometry(.16 + hash(i, 14) * .22, length, 6), this.materials.stone);
+      spike.position.set(x, 5.35 + hash(i, 15) * .8, z); spike.rotation.z = (hash(i, 16) - .5) * .2; cave.add(spike);
+    }
+    for (const x of [-6.8, -3.4, 3.4, 6.8]) {
+      const column = this.cylinder(cave, "Ancient carved cavern pillar", .48, .62, 5.1, [x, 2.2, -1.5], this.materials.stone, 10);
+      for (const y of [.35, 1.25, 3.1, 4.7]) this.cylinder(cave, "Pillar carved ring", .66, .66, .16, [x, y, -1.5], this.materials.woodDark, 10);
+    }
+    // Broken stone causeway and shallow reflective pool.
+    for (let i = 0; i < 7; i++) {
+      const slab = this.box(cave, "Sunken sanctuary stepping stone", [1.5, .2, 1.1], [(i % 2 ? 1 : -1) * .8, -.02, 4.8 - i * 1.25], this.materials.stone, .04);
+      slab.rotation.y = (hash(i, 17) - .5) * .18;
+    }
+    const poolMat = new T.MeshStandardMaterial({ color: "#244e4d", roughness: .18, metalness: .2, transparent: true, opacity: .78 });
+    const pool = new T.Mesh(new T.CircleGeometry(2.7, 32), poolMat);
+    pool.rotation.x = -Math.PI / 2; pool.position.set(-5.1, .035, 2.2); cave.add(pool);
+    // Shrine and evidence of a hurried flight: carved tablet, bones and abandoned offerings.
+    this.box(cave, "Serpent shrine plinth", [3.8, .7, 2.6], [0, .35, -4.2], this.materials.stone, .08);
+    this.box(cave, "Black basalt altar slab", [3.1, .22, 2.1], [0, .82, -4.2], this.materials.woodDark, .045);
+    this.box(cave, "Ancient inscribed tablet", [1.25, 2.2, .16], [0, 2.05, -5.35], this.materials.stone, .04);
+    for (let i = 0; i < 7; i++) {
+      const groove = this.box(cave, "Tablet incised glyph", [.075, .25 + (i % 3) * .12, .025], [-.38 + (i % 3) * .36, 2.05 + (i % 2) * .24, -5.24], this.materials.woodDark, .01);
+      groove.rotation.z = (i % 2 ? .35 : -.25);
+    }
+    for (let i = 0; i < 8; i++) {
+      const bone = new T.Mesh(new T.CylinderGeometry(.055, .075, .85 + hash(i, 18) * .55, 7), this.materials.linen);
+      bone.position.set(-6 + hash(i, 19) * 3, .18, -1.5 + hash(i, 20) * 5);
+      bone.rotation.set(hash(i, 21) * .4, hash(i, 22), hash(i, 23) * .5); cave.add(bone);
+      const joint = new T.Mesh(new T.SphereGeometry(.11, 8, 6), this.materials.linen);
+      joint.position.copy(bone.position).add(new T.Vector3(.35, .02, .08)); cave.add(joint);
+    }
+    for (let i = 0; i < 5; i++) {
+      const jar = new T.Mesh(new T.CylinderGeometry(.18, .25, .55, 9), this.materials.wood);
+      jar.position.set(4.8 + i * .42, .32, -3.2 + (i % 2) * .4); jar.rotation.z = (i - 2) * .05; cave.add(jar);
+    }
+    const caveLightMat = new T.MeshStandardMaterial({ color: "#f0a95e", emissive: "#a94b1c", emissiveIntensity: 1.6 });
+    for (const [x, z] of [[-6, 3], [6, 3], [0, -2]]) {
+      const lamp = new T.Mesh(new T.SphereGeometry(.16, 10, 8), caveLightMat); lamp.position.set(x, 3.7, z); cave.add(lamp);
+      const light = new T.PointLight("#d9854d", 5.5, 9, 2); light.position.set(x, 3.45, z); cave.add(light);
+    }
+    // A cave serpent lies across the shrine approach; the player can approach and inspect.
+    const snake = new T.Group(); snake.name = "Cavern serpent · raised head encounter";
+    const snakePoints = [];
+    for (let i = 0; i <= 52; i++) {
+      const t = i / 52, a = t * Math.PI * 3.4;
+      const radius = .32 + t * .85;
+      snakePoints.push(new T.Vector3(Math.cos(a) * radius, .18 + Math.sin(t * Math.PI) * .12, Math.sin(a) * radius));
+    }
+    const snakeBody = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(snakePoints), 130, .2, 9, false), new T.MeshStandardMaterial({ color: "#465c3e", roughness: .82 }));
+    snake.add(snakeBody);
+    const snakeHead = new T.Mesh(new T.SphereGeometry(.29, 14, 10), new T.MeshStandardMaterial({ color: "#596a43", roughness: .72 }));
+    snakeHead.scale.set(1.3, .7, .82); snakeHead.position.set(1.18, .36, 0); snake.add(snakeHead);
+    for (const side of [-1, 1]) {
+      const eye = new T.Mesh(new T.SphereGeometry(.06, 10, 8), new T.MeshStandardMaterial({ color: "#d6b65e", roughness: .3 }));
+      eye.position.set(1.28, .47, side * .2); snake.add(eye);
+      const pupil = new T.Mesh(new T.SphereGeometry(.025, 8, 6), this.materials.woodDark);
+      pupil.position.set(1.33, .48, side * .245); snake.add(pupil);
+    }
+    snake.position.set(1.8, 0, -.6); snake.rotation.y = -.25; cave.add(snake);
+    this.caveSnake = { group: snake, head: snakeHead };
+    cave.position.set(150, 0, 60);
+    this.add(cave, 150, 60);
   }
 
   buildTerrain() {
@@ -841,6 +979,12 @@ export class CellWorld {
     if (this.snake) {
       this.snake.head.rotation.y = Math.sin(this.clock * .48) * .16;
       this.snake.head.position.y = .24 + Math.sin(this.clock * 1.1) * .045;
+    }
+    if (this.caveSnake) {
+      const alert = .5 + .5 * Math.sin(this.clock * 1.8);
+      this.caveSnake.head.rotation.y = Math.sin(this.clock * 1.25) * .2;
+      this.caveSnake.head.position.y = .36 + alert * .22;
+      this.caveSnake.group.rotation.y = -.25 + Math.sin(this.clock * .42) * .035;
     }
     for (const c of this.characters) {
       const t = this.clock + c.phase;
