@@ -22,7 +22,7 @@
       <section class="hud panel">
         <p class="eyebrow">WORLD BUILD 01</p>
         <h2>Ember Cove</h2>
-        <p class="description">A living island with weathered architecture, dense canopy, wildlife and a responsive ocean. Drag to orbit; click open water to send ripples.</p>
+        <p class="description">A living island with weathered architecture, dense canopy, wildlife and a responsive ocean. WASD / arrow keys to walk · drag to look · click open water for ripples.</p>
         <label for="wave-strength">Water impulse <output id="strength-value">0.75</output></label>
         <input id="wave-strength" type="range" min="0.2" max="1.8" step="0.05" value="0.75" />
         <div class="readout">
@@ -41,6 +41,8 @@
           <span>TRIANGLES</span><strong id="triangle-count">—</strong>
         </div>
       </section>
+      <div class="touch-pad" id="move-pad" aria-label="Movement joystick"><div class="touch-knob" id="move-knob"></div></div>
+      <div class="look-hint">WASD / ARROWS · DRAG TO LOOK</div>
       <footer class="hud hud-bottom">
         <span>V5 / ISLAND WORLD</span>
         <span>PROCEDURAL MATERIALS · AUTHORED GEOMETRY</span>
