@@ -48,13 +48,13 @@ The full V5 production direction is defined in [World Construction & Rendering B
 
 The Three.js + GLSL runtime lives in [v5/three-glsl](./three-glsl/README.md). It now renders an authored procedural island scene rather than a water-only test: a separate lighthouse islet and causeway, detailed masonry/timber architecture, aircraft wreckage, terrain and submerged shelf, dense instanced vegetation, survivor camp, human idle animation, monitor lizards, a jungle snake, spatial cell visibility, procedural environment lighting, a spherical-harmonic irradiance baseline, fog/light shafts, depth-coloured water and animated underwater caustics. The GPU wave field remains interactive and reusable.
 
-This is a substantial first environment implementation, not a finished expedition game. The current scene is still a presentation/exploration renderer: player traversal, full collision, quest/discovery logic, save/load, true bathymetry, full volumetric integration and production GI remain future work. A successful Vite build and browser runtime pass have not yet been verified. V4 remains unchanged and V5 is not deployed.
+This is a substantial first environment implementation with a playable third-person traversal layer: keyboard and mobile joystick movement, terrain-height following, landmark collision volumes, a stepped lighthouse-islet landing and proximity inspection at the wreck, lodge, campfire and lighthouse. It is not a finished expedition game: foot IK, full natural-prop collision, quest/discovery progression, save/load, true bathymetry, full volumetric integration and production GI remain future work. The initial traversal build passed GitHub Actions, but the latest landing and interaction refinements still need a fresh CI result and in-browser gameplay verification. V4 remains unchanged and V5 is not deployed.
 
 ## First V5 milestones
 
-1. Verify the current V5 Three.js scene builds and compiles its GLSL on desktop and mobile WebGL.
+1. Re-run CI for the latest traversal refinements, then verify GLSL compilation and visual behaviour on desktop and mobile WebGL.
 2. Inspect the rendered geography and correct shoreline, lighthouse-islet, bridge and terrain continuity from multiple camera positions.
 3. Replace radial water-depth approximation with a bathymetry texture and integrate rain, footsteps, wildlife and structure impulses.
 4. Upgrade generated materials with normal/roughness maps, wetness, salt, moss, scratches and edge wear.
-5. Add player traversal, collision, interaction, cave/ruin/hot-spring/mountain-lake regions and the discovery sequence.
+5. Extend traversal with foot IK and natural obstacle collision, then add cave/ruin/hot-spring/mountain-lake regions and the discovery sequence.
 6. Profile draw calls, GPU time, shadow cost and cell culling; then run traversal and regression QA against V4's expedition loop.
