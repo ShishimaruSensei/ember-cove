@@ -7,6 +7,7 @@ export const WORLD_MAP = Object.freeze({
     survivorCamp: Object.freeze({ x: -7, z: 26 }),
     campSupplies: Object.freeze({ x: -11, z: 21 }),
     lighthouseIslet: Object.freeze({ x: 92, z: -10 }),
+    lighthouseTower: Object.freeze({ x: 97, z: -15 }),
     lighthouseStore: Object.freeze({ x: 86, z: -10 }),
     lighthouseBridge: Object.freeze({ x: 78.5, z: 19, yaw: 2.706, length: 62 }),
     jungleSnake: Object.freeze({ x: -27, z: 45 })
